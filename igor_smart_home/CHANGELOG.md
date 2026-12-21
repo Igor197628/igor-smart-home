@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.4.0
+- Nueva interfaz adaptada a tablet: vivienda ilustrada, navegación compacta, controles favoritos, habitaciones y resumen V2C al pie.
+- Siete temas completos (Invierno, Navidad, Primavera, Verano, Otoño, Carnavales y San Valentín), Tierra Media y Contemporáneo. Selector automático estacional, modo claro/oscuro.
+- Ocho escenarios originales locales. Cinco estilos independientes de diagrama e iconos por tema. No se descargan imágenes de terceros en ejecución.
+- Flujos superpuestos según sensores; si no hay conexión, no se muestran flechas activas. Mantiene el balance, histórico, previsión solar y los controles autorizados.
+- No cambia el inventario privado ni permisos de Ingress. 
+
 ## 0.3.4
 - Garaje: V2C y estimaciones al 80 % y 100 % al final, con duración, hora y energía pendiente.
 - SOC de Mercedes configurable; detección local solo cuando los sensores indican un vehículo único.

@@ -112,10 +112,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
-        static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css'}
+        static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png'}
         if path in static:
             ext=static[path].split('.')[-1]
-            return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css'}[ext])
+            return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png'}[ext])
         if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE})
         if path=='/api/states':
             try:
