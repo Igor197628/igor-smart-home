@@ -48,3 +48,35 @@ main{margin:0 auto;padding:20px 24px 28px;align-self:start}
 @media(min-width:1181px) and (max-width:1450px){.flow-metric{gap:4px;padding:8px 5px}.flow-metric .flow-icon{width:23px;height:25px}.flow-metric .flow-icon .icon{width:18px;height:18px}}
 @media(max-width:1180px){.home-aside .festive{grid-column:1/-1}.festive svg{max-width:235px}}
 @media(max-width:550px){.festive svg{max-width:160px}.scene-value{font-size:16px}}
+
+/* 0.3.3 — vehicle and themes */
+.theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:900px}.theme-card h2{margin:14px 0 4px;font-size:19px}.theme-card p{margin:0 0 14px}.theme-card button{width:100%;padding:10px}.theme-card button.on{border-color:var(--green);color:var(--green)}.theme-preview{position:relative;overflow:hidden;height:160px;border-radius:12px;border:1px solid var(--border);background:linear-gradient(150deg,#1d374a,#121e29)}.preview-land{position:absolute;inset:0}.preview-land i{position:absolute;bottom:0;left:8%;width:48%;height:72%;clip-path:polygon(0 100%,45% 7%,100% 100%);background:#294b60}.preview-land i:nth-child(2){left:32%;height:85%;background:#34576b}.preview-land i:nth-child(3){left:60%;height:63%;background:#294455}.preview-land i:nth-child(4){left:78%;height:40%;background:#1b3444}.preview-land b{position:absolute;top:15%;right:15%;width:37px;height:37px;border-radius:50%;background:#edcc77;box-shadow:0 0 35px #e4c77766}.preview-ui{position:absolute;inset:auto 12px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.preview-ui span{height:40px;border-radius:7px;background:#1a2934db;border:1px solid #6c8491a0;box-shadow:0 4px 8px #0004}.preview-ui span::before{content:"";display:block;width:45%;height:5px;margin:9px 9px 5px;border-radius:5px;background:#8ebdf5}.preview-ui span::after{content:"";display:block;width:66%;height:4px;margin:0 9px;border-radius:4px;background:#69ddb2}.theme-preview.middle-earth{background:linear-gradient(140deg,#78816c,#3a5843 45%,#202e25)}.middle-earth .preview-land i{background:#465b47}.middle-earth .preview-land i:nth-child(2){background:#637565}.middle-earth .preview-land i:nth-child(3){background:#324b37}.middle-earth .preview-land i:nth-child(4){background:#203b2c}.middle-earth .preview-land b{background:#e5cc8e}.middle-earth .preview-ui span{background:#242f26df;border-color:#a7986e}.middle-earth .preview-ui span::before{background:#d7bd81}.middle-earth .preview-ui span::after{background:#a6c58d}
+.vehicle-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.vehicle-head h2,.solar-forecast h2{font-size:18px;margin:0 0 5px}.vehicle-soc{font-size:29px;font-weight:700;color:var(--green)}.eqb-art{display:block;width:100%;max-width:430px;margin:14px auto 6px;filter:drop-shadow(0 10px 12px #070d1455)}.vehicle-battery{display:block;width:100%;max-width:420px;color:var(--green);margin:7px auto 13px}.vehicle-card .row{padding:9px 0}.garage-history{margin-top:12px}.solar-forecast{margin-bottom:14px}.forecast-bars{width:100%;max-width:540px;display:block;margin:10px auto;color:var(--text);font-family:system-ui,sans-serif}.solar-forecast .icon{color:var(--solar)}.vehicle-card,.solar-forecast{background:var(--panel)} 
+:root[data-theme="middle-earth"]{--bg:#18231c;--panel:#27372b;--border:#55634b;--text:#f4ead4;--muted:#c0c5ad;--green:#a4d39b;--solar:#eac67a;--blue:#a4d0d5;color-scheme:dark}
+[data-theme="middle-earth"] body{background:radial-gradient(ellipse at 87% 1%,#5f6e4333,transparent 50%),linear-gradient(150deg,#263a2d,#141e18 65%);background-attachment:fixed}
+[data-theme="middle-earth"] .nav{background:linear-gradient(175deg,#263c2d,#18271e 60%,#111d17);border-color:#546751;overflow:hidden}
+[data-theme="middle-earth"] .nav::after{content:"";position:absolute;pointer-events:none;bottom:30px;left:0;right:0;height:145px;background:linear-gradient(#789078,#263e2b);clip-path:polygon(0 100%,0 70%,13% 38%,27% 68%,43% 13%,59% 55%,70% 37%,85% 72%,100% 39%,100% 100%);opacity:.28;z-index:-1}
+[data-theme="middle-earth"] .nav{isolation:isolate}
+[data-theme="middle-earth"] .brand{color:#edd29a;font-family:Georgia,serif;letter-spacing:1.6px}
+[data-theme="middle-earth"] .mark{background:#b4bd83;color:#293d29;border:1px solid #e6d39c;box-shadow:inset 0 0 0 3px #7f925f}
+[data-theme="middle-earth"] h1,[data-theme="middle-earth"] h2,[data-theme="middle-earth"] .section{font-family:Georgia,serif;color:#f2deb3;letter-spacing:.15px}
+[data-theme="middle-earth"] .card{background:linear-gradient(145deg,#2c3e30,#233329);border-color:#647153;box-shadow:0 5px 18px #09110c44}
+[data-theme="middle-earth"] .nav button.active,[data-theme="middle-earth"] button.on,[data-theme="middle-earth"] .room-tabs button.selected,[data-theme="middle-earth"] .period button.selected{background:#475b36;color:#f2dab1;border-color:#879260}
+[data-theme="middle-earth"] button{background:#354737;border-color:#667555}
+[data-theme="middle-earth"] button:hover{background:#465a41}
+[data-theme="middle-earth"] .nav button:not(.active){background:transparent}
+[data-theme="middle-earth"] .compact-item,[data-theme="middle-earth"] .flow-metric{background:#203326;border-color:#51634a}
+[data-theme="middle-earth"] .compact-item .symbol,[data-theme="middle-earth"] .flow-metric .flow-icon,[data-theme="middle-earth"] .ev-icon{background:#3c5135}
+[data-theme="middle-earth"] .compact-item.active .symbol,[data-theme="middle-earth"] .flow-metric.solar .flow-icon{background:#534e33;color:#ead08e}
+[data-theme="middle-earth"] .energy-scene{border-color:#738464;background:#253b2d}
+[data-theme="middle-earth"] .energy-scene>rect:first-of-type{fill:#283e31}
+[data-theme="middle-earth"] .energy-scene>path:first-of-type{fill:#1c3025}
+[data-theme="middle-earth"] .weather.weather-v3{background:linear-gradient(145deg,#3d5943,#273b30)}
+[data-theme="middle-earth"] .weather-heading,[data-theme="middle-earth"] .weather-condition,[data-theme="middle-earth"] .weather-details,[data-theme="middle-earth"] .weather-details b,[data-theme="middle-earth"] .forecast-day .day{color:#ece4c9}
+[data-theme="middle-earth"] .weather-heading .icon,[data-theme="middle-earth"] .weather-details .icon{color:#b4c7a2}
+[data-theme="middle-earth"] .forecast-day{background:#1c3025a0}
+[data-theme="middle-earth"] .weather-v3 .forecast{border-color:#637b5d}
+[data-theme="middle-earth"] .festive{background:linear-gradient(145deg,#435039,#27392d);border-color:#8b8058}
+[data-theme="middle-earth"] .charthead h2{color:#f2deb3}
+[data-theme="middle-earth"] .room-tabs button.selected{color:#f2deb3}
+@media(max-width:550px){.theme-grid{grid-template-columns:1fr}.theme-preview{height:140px}.vehicle-head h2{font-size:16px}.vehicle-soc{font-size:25px}}
