@@ -1,0 +1,41 @@
+{
+  "energy": {
+    "pv": "sensor.example_pv",
+    "load": "sensor.example_load",
+    "grid": "sensor.example_grid",
+    "battery": "sensor.example_battery",
+    "soc": "sensor.example_soc",
+    "pv_day": "sensor.example_pv_day",
+    "load_day": "sensor.example_load_day",
+    "grid_in": "sensor.example_grid_in",
+    "grid_out": "sensor.example_grid_out",
+    "bat_in": "sensor.example_bat_in",
+    "bat_out": "sensor.example_bat_out",
+    "alarm": "sensor.example_alarm",
+    "inverter": "sensor.example_inverter",
+    "grid_export_power": "sensor.example_grid_export_power"
+  },
+  "ev": {
+    "power": "sensor.example_ev_power",
+    "energy": "sensor.example_ev_energy",
+    "time": "sensor.example_ev_time",
+    "connected": "binary_sensor.example_ev_connected",
+    "charging": "binary_sensor.example_ev_charging",
+    "current": "number.example_ev_current",
+    "dynamic": "switch.example_ev_dynamic",
+    "pause": "switch.example_ev_pause",
+    "led": "light.example_ev_led"
+  },
+  "garage": "switch.example_garage_relay",
+  "lights": [
+    {
+      "id": "switch.example_lamp",
+      "name": "Lámpara de ejemplo",
+      "room": "Sala"
+    }
+  ],
+  "cameras": [],
+  "media": [],
+  "nas": [],
+  "weather": "weather.example"
+}
