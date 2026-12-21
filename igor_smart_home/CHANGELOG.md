@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.3.3
+- Selector de temas con Original y Tierra Media; preferencia local por navegador.
+- Ilustración propia del EQB y tarjeta de vehículo con sensores opcionales de MercedesME.
+- Comparativa de producción medida y previsiones solares de hoy y mañana; necesita sensores configurados. Sin datos no se inventan cifras.
+
 ## 0.3.2
 - Inicio más limpio: se eliminan los gráficos históricos de producción y recarga de la portada.
 - Los gráficos permanecen en Energía y Garaje y V2C; el histórico solo se consulta en esos apartados.

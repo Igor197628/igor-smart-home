@@ -1,6 +1,6 @@
 name: Igor Smart Home
 description: Panel local de energía, iluminación y seguridad para Home Assistant.
-version: "0.3.2"
+version: "0.3.3"
 slug: igor_smart_home
 arch:
   - amd64

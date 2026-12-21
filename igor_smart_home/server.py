@@ -20,6 +20,12 @@ CONTROLS[CFG['ev']['led']]=('light',{'turn_on','turn_off'})
 CONTROLS[CFG['ev']['pause']]=('switch',{'turn_on','turn_off'})
 CAMERAS={x['id'] for x in CFG['cameras']}
 ALLOWED={CFG['weather']}|set(CFG['energy'].values())|set(CFG['ev'].values())|{CFG['garage']}|set(CONTROLS)|CAMERAS|{x['id'] for key in ('media','nas') for x in CFG[key]}
+# Optional read-only sensors; never added to the control allowlist.
+OPTIONAL_FIELDS={'vehicle':('soc','range','target','end'),'solar_forecast':('today','tomorrow','remaining','power_now')}
+for section,fields in OPTIONAL_FIELDS.items():
+    values=CFG.get(section,{})
+    if isinstance(values,dict):
+        ALLOWED.update(v for k,v in values.items() if k in fields and isinstance(v,str) and re.fullmatch(r'sensor\.[a-z0-9_]+',v))
 HISTORY={'pv':CFG['energy']['pv'],'load':CFG['energy']['load'],'ev':CFG['ev']['power']}
 def history(hours):
     end=datetime.now(timezone.utc); start=end-timedelta(hours=hours)
