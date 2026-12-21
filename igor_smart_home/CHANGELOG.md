@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.3.2
+- Inicio más limpio: se eliminan los gráficos históricos de producción y recarga de la portada.
+- Los gráficos permanecen en Energía y Garaje y V2C; el histórico solo se consulta en esos apartados.
+
 ## 0.3.1
 - Diagrama rediseñado con ramas independientes y flechas direccionales para batería y red.
 - Potencia de batería positiva: carga, negativa: descarga; EMMA positiva: importación.
