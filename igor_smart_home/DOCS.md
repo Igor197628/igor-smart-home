@@ -27,3 +27,9 @@ Añadir estas claves de nivel superior al inventario privado `devices.json` (sin
 ```
 
 El final de carga se estima solo cuando el coche carga y hay SOC y objetivo válidos, usando 73 kWh y 90 % de rendimiento; la hora comunicada por el vehículo, si tiene fecha válida, tiene prioridad. La previsión requiere configurar Forecast.Solar en Home Assistant. No se envían órdenes al vehículo ni se altera la carga. Los temas se eligen en la pestaña Temas.
+
+### 0.3.4: SOC y personalización
+
+Los sensores Mercedes configurados en `vehicle` tienen prioridad. Si no se define `vehicle.soc`, el servidor busca un único grupo de sensores con sufijos State of Charge, Range Electric y Max State of Charge (formato de identificador habitual de Home Assistant). Si hay varios vehículos o los nombres no coinciden, no adivina: añadir los identificadores reales al inventario privado. Solo se exponen los valores de esos sensores, no se conceden controles. El tiempo hasta 80 % y 100 % supone 73 kWh y 90 % de eficiencia. Sin carga activa muestra una simulación a 7,4 kW, no una hora real prevista; los objetivos por encima del límite del coche están marcados.
+
+Los paquetes de iconos y las decoraciones se guardan por tema en el navegador; el modo automático elige Navidad del 1 de diciembre al 6 de enero y estaciones meteorológicas del hemisferio norte el resto del año. Carnaval puede seleccionarse manualmente.

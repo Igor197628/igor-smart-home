@@ -26,6 +26,33 @@ for section,fields in OPTIONAL_FIELDS.items():
     values=CFG.get(section,{})
     if isinstance(values,dict):
         ALLOWED.update(v for k,v in values.items() if k in fields and isinstance(v,str) and re.fullmatch(r'sensor\.[a-z0-9_]+',v))
+def vehicle_aliases(items):
+    """Expose only a unique vehicle SOC plus its matching read-only siblings.
+    A configured vehicle.soc takes precedence. No personal identifiers leave the local panel.
+    """
+    vehicle=CFG.get('vehicle',{})
+    if isinstance(vehicle,dict) and vehicle.get('soc'):
+        return {}
+    by_id={s.get('entity_id',''):s for s in items}
+    suffix='_state_of_charge'
+    matches=[]
+    for eid,item in by_id.items():
+        if not eid.startswith('sensor.') or not eid.endswith(suffix) or eid.endswith('_max_state_of_charge'):
+            continue
+        base=eid[:-len(suffix)]
+        # Both separate, vehicle-specific sensors must exist to avoid confusing it with home batteries.
+        if (base+'_range_electric' in by_id and base+'_max_state_of_charge' in by_id
+            and item.get('attributes',{}).get('unit_of_measurement')=='%'):
+            matches.append(base)
+    if len(matches)!=1:
+        return {}
+    base=matches[0]
+    out={}
+    for key,suf in [('soc',suffix),('range','_range_electric'),('target','_max_state_of_charge'),('end','_end_of_charge')]:
+        item=by_id.get(base+suf)
+        if item:
+            out['sensor.igor_vehicle_'+key]={'state':item['state'],'unit':item.get('attributes',{}).get('unit_of_measurement',''),'updated':item.get('last_updated')}
+    return out
 HISTORY={'pv':CFG['energy']['pv'],'load':CFG['energy']['load'],'ev':CFG['ev']['power']}
 def history(hours):
     end=datetime.now(timezone.utc); start=end-timedelta(hours=hours)
@@ -93,8 +120,10 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/api/states':
             try:
                 raw,_=upstream('states')
-                out={s['entity_id']:{'state':s['state'],'unit':s.get('attributes',{}).get('unit_of_measurement',''),'updated':s.get('last_updated')} for s in json.loads(raw) if s['entity_id'] in ALLOWED}
-                for item in json.loads(raw):
+                items=json.loads(raw)
+                out={s['entity_id']:{'state':s['state'],'unit':s.get('attributes',{}).get('unit_of_measurement',''),'updated':s.get('last_updated')} for s in items if s['entity_id'] in ALLOWED}
+                out.update(vehicle_aliases(items))
+                for item in items:
                     if item['entity_id']==CFG['weather']:
                         attrs=item.get('attributes',{})
                         out[CFG['weather']]['weather']={k:attrs[k] for k in ('temperature','temperature_unit','humidity','wind_speed','wind_speed_unit') if k in attrs}

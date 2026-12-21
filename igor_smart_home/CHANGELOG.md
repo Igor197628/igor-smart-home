@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.3.4
+- Garaje: V2C y estimaciones al 80 % y 100 % al final, con duración, hora y energía pendiente.
+- SOC de Mercedes configurable; detección local solo cuando los sensores indican un vehículo único.
+- Cinco estilos de iconos independientes para cada tema y decoración automática o manual de seis temporadas.
+- Sin potencia de recarga real se muestra un escenario orientativo de 7,4 kW; nunca se modifica el límite del vehículo.
+
 ## 0.3.3
 - Selector de temas con Original y Tierra Media; preferencia local por navegador.
 - Ilustración propia del EQB y tarjeta de vehículo con sensores opcionales de MercedesME.
