@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.4.4
+- Vivienda ilustrada con EQB negro sobre césped incorporada a la aplicación; Inicio, Energía y Temas actualizan la imagen sin copiar archivos por Samba.
+- V2C: confirmación por estado y potencia real tras solicitar reanudación, aviso de pausa persistente y diagnóstico de restricciones disponibles, sin modificar límites ni control dinámico.
+- Electricity Maps: lectura local de los sensores de carbono y generación fósil existentes en Home Assistant; sin guardar ni transmitir una segunda clave.
+- Detección de nombres habituales de sensores de Forecast.Solar, con asignación explícita opcional. La previsión doméstica no se confunde con datos regionales.
+
 ## 0.4.3
 - Ilustración de vivienda personalizada opcional en Inicio, Energía y previsualizaciones de temas.
 - Reutiliza una sola imagen PNG privada de la configuración local con acabados por tema y flujos independientes.

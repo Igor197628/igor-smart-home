@@ -50,3 +50,12 @@ La vista utiliza el flujo MJPEG de las entidades de cámara configuradas en el i
 ### Ilustración privada de la vivienda (0.4.3)
 
 Copia una imagen PNG panorámica (16:9, hasta 16 MiB) con nombre exacto `house.png` junto a `devices.json` en la carpeta privada de configuración de la aplicación. La imagen se sirve exclusivamente por Ingress administrativo; no se incluye en el repositorio ni se sube a servicios externos en ejecución. Actualiza la página para detectarla. Inicio, Energía y las miniaturas temáticas reutilizan esa ilustración. Los estilos Técnico y Minimalista conservan su esquema simbólico. En ausencia de la imagen, sigue disponible la ilustración genérica. Los colores y adornos de tema son efectos visuales, no mediciones ni reconstrucciones arquitectónicas.
+
+
+### Cambios en 0.4.4
+
+La nueva ilustración viene incluida en la aplicación. Para conservar una imagen privada alternativa, añade `"use_private_house": true` a la raíz de devices.json; la instalación predeterminada usa la imagen incluida.
+
+Electricity Maps se consulta exclusivamente a través de sus sensores de Home Assistant, que conserva su propia credencial. Si no se detectan automáticamente, asigna los identificadores reales en el objeto opcional `electricity_maps`, campos `carbon_intensity` y `fossil_fuel_percentage`. La integración proporciona datos de red; no estima la producción de una instalación FV. Forecast.Solar tiene sus propias entidades y se puede asignar con el objeto `solar_forecast` descrito arriba.
+
+El botón Empezar/Reanudar envía la orden de desactivar la pausa al Trydan conectado. Un HTTP exitoso no confirma que cargue: el panel comprueba el estado y potencia real durante la actualización habitual. Si no arranca, comprobar pausa, disponibilidad del vehículo, objetivo de SOC, programas y temporizador. No se modifican automáticamente bloqueos, horarios, límites ni balanceo. Las entidades de diagnóstico opcionales en `ev` son `ready`, `locked` y `timer`.
