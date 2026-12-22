@@ -199,3 +199,4 @@ button,[data-theme="middle-earth"] button{background:var(--button);border-color:
 .private-house .house-tag.solar text+text{fill:#ffe065}.private-house .house-tag.batterywire text+text{fill:#74f6a8}.private-house .house-tag.gridwire text+text{fill:#8bc9ff}.private-house .house-tag.evwire text+text{fill:#e2b9ff}
 @media(max-width:550px){.photo-flow.private-house .house-tag text{font-size:14px}.photo-flow.private-house .house-ornament{width:24px;height:24px}}
 .private-house .house-charge-cable{fill:none;stroke:#151b20;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff9)}
+.session-feedback{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--button);font-size:13px;margin:10px 0;line-height:1.4}

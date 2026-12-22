@@ -9,6 +9,7 @@ import math, threading
 BASE=Path(__file__).parent
 CONFIG_FILE=Path('/config/devices.json')
 PRIVATE_HOUSE=Path('/config/house.png')
+BUNDLED_HOUSE=BASE/'web'/'house.png'
 
 def house_available():
     try:
@@ -29,7 +30,7 @@ CAMERAS={x['id'] for x in CFG['cameras']}
 CAMERA_STREAM_SLOTS=threading.BoundedSemaphore(8)
 ALLOWED={CFG['weather']}|set(CFG['energy'].values())|set(CFG['ev'].values())|{CFG['garage']}|set(CONTROLS)|CAMERAS|{x['id'] for key in ('media','nas') for x in CFG[key]}
 # Optional read-only sensors; never added to the control allowlist.
-OPTIONAL_FIELDS={'vehicle':('soc','range','target','end','program'),'solar_forecast':('today','tomorrow','remaining','power_now')}
+OPTIONAL_FIELDS={'vehicle':('soc','range','target','end','program'),'solar_forecast':('today','tomorrow','remaining','power_now'),'electricity_maps':('carbon_intensity','fossil_fuel_percentage')}
 for section,fields in OPTIONAL_FIELDS.items():
     values=CFG.get(section,{})
     if isinstance(values,dict):
@@ -61,6 +62,34 @@ def vehicle_aliases(items):
         if item:
             out['sensor.igor_vehicle_'+key]={'state':item['state'],'unit':item.get('attributes',{}).get('unit_of_measurement',''),'updated':item.get('last_updated')}
     return out
+def sensor_aliases(items):
+    """Use only unique, expected sensor names and units. Explicit mappings override discovery."""
+    specs={
+        'electricity_maps': {
+            'carbon_intensity': (('electricity_maps_carbon_intensity','co2_signal_co2_intensity','co2signal_co2_intensity'), ('gCO2eq/kWh','gCO₂eq/kWh','gCO2/kWh')),
+            'fossil_fuel_percentage': (('electricity_maps_fossil_fuel_percentage','co2_signal_fossil_fuel_percentage','co2signal_fossil_fuel_percentage'), ('%',))},
+        'solar_forecast': {
+            'today': (('energy_production_today','estimated_energy_production_today'), ('kWh','Wh')),
+            'tomorrow': (('energy_production_tomorrow','estimated_energy_production_tomorrow'), ('kWh','Wh')),
+            'remaining': (('energy_production_today_remaining','energy_production_remaining_today','estimated_energy_production_remaining_today'), ('kWh','Wh')),
+            'power_now': (('power_production_now','estimated_power_production_now'), ('W','kW'))}}
+    out={}
+    for section,fields in specs.items():
+        configured=CFG.get(section,{})
+        for key,(names,units) in fields.items():
+            explicit=configured.get(key) if isinstance(configured,dict) else None
+            matches=[x for x in items if x.get('entity_id','').startswith('sensor.') and
+                     (x['entity_id']==explicit if explicit else any(x['entity_id']=='sensor.'+n or x['entity_id'].endswith('_'+n) for n in names))
+                     and x.get('attributes',{}).get('unit_of_measurement') in units]
+            if len(matches)==1:
+                x=matches[0]
+                out['sensor.igor_'+section+'_'+key]={'state':x['state'],'unit':x['attributes']['unit_of_measurement'],'updated':x.get('last_updated')}
+    return out
+
+def house_source():
+    if CFG.get('use_private_house') is True and house_available(): return PRIVATE_HOUSE
+    return BUNDLED_HOUSE
+
 # Restrict V2C setpoint to the existing configured current entity and matching
 # physical installation limits. Never change maximum, topology or load balancing.
 CURRENT=CFG['ev']['current']
@@ -69,6 +98,15 @@ MAX_CURRENT=CFG['ev'].get('max_current') or ('number.'+PREFIX+'_intensidad_maxim
 MIN_CURRENT=CFG['ev'].get('min_current') or ('number.'+PREFIX+'_intensidad_minima' if PREFIX else '')
 PHASE=CFG['ev'].get('phase') or ('select.'+PREFIX+'_modo_de_carga' if PREFIX else '')
 ALLOWED.update(x for x in (MAX_CURRENT,MIN_CURRENT,PHASE) if x)
+EV_STATUS={
+    'ready':CFG['ev'].get('ready') or ('binary_sensor.'+PREFIX+'_listo' if PREFIX else ''),
+    'locked':CFG['ev'].get('locked') or ('switch.'+PREFIX+'_bloquear_evse' if PREFIX else ''),
+    'timer':CFG['ev'].get('timer') or ('switch.'+PREFIX+'_temporizador_de_punto_de_recarga' if PREFIX else '')}
+ALLOWED.update(x for x in EV_STATUS.values() if x)
+def ev_diagnostics(items):
+    by_id={s.get('entity_id'):s.get('state') for s in items}
+    return {k:by_id.get(v,'unavailable') for k,v in EV_STATUS.items()}
+
 GARAGE=CFG.get('garage_control',{})
 GARAGE_ENABLED=GARAGE.get('pulse_mode_confirmed') is True and CFG['garage'].startswith('switch.')
 GARAGE_LOCK=threading.Lock()
@@ -204,21 +242,21 @@ class Handler(BaseHTTPRequestHandler):
             ext=static[path].split('.')[-1]
             return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png'}[ext])
         if path=='/private-house.png':
-            if not house_available(): return self.js(404,{'error':'Ilustración privada no instalada'})
-            try: return self.send(200,PRIVATE_HOUSE.read_bytes(),'image/png')
+            try: return self.send(200,house_source().read_bytes(),'image/png')
             except OSError: return self.js(404,{'error':'Ilustración privada no disponible'})
-        if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE,'private_house':house_available()})
+        if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE,'private_house':house_source().is_file(),'house_custom':house_source()==PRIVATE_HOUSE})
         if path=='/api/states':
             try:
                 raw,_=upstream('states')
                 items=json.loads(raw)
                 out={s['entity_id']:{'state':s['state'],'unit':s.get('attributes',{}).get('unit_of_measurement',''),'updated':s.get('last_updated')} for s in items if s['entity_id'] in ALLOWED}
                 out.update(vehicle_aliases(items))
+                out.update(sensor_aliases(items))
                 for item in items:
                     if item['entity_id']==CFG['weather']:
                         attrs=item.get('attributes',{})
                         out[CFG['weather']]['weather']={k:attrs[k] for k in ('temperature','temperature_unit','humidity','wind_speed','wind_speed_unit') if k in attrs}
-                return self.js(200,{'states':out,'time':time.time(),'charge_limits':charge_limits(items),'garage_enabled':GARAGE_ENABLED})
+                return self.js(200,{'states':out,'time':time.time(),'charge_limits':charge_limits(items),'garage_enabled':GARAGE_ENABLED,'ev_diagnostics':ev_diagnostics(items)})
             except Exception as e: return self.error(e)
         if path=='/api/history':
             try:
@@ -256,6 +294,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.js(200,{'ok':True})
             domain,actions=CONTROLS[entity]
             if action not in actions: raise ValueError()
+            if entity==CFG['ev']['pause'] and action=='turn_off':
+                if read_state(CFG['ev']['connected'])['state']!='on': raise ValueError()
+
         except (ValueError,TypeError,KeyError): return self.js(400,{'error':'Acción no permitida o límites/estado no válidos'})
         except Exception as e: return self.error(e)
         try:

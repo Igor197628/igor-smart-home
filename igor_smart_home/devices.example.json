@@ -43,5 +43,15 @@
   },
   "vehicle": {
     "program": "sensor.example_selected_charge_program"
+  },
+  "electricity_maps": {
+    "carbon_intensity": "sensor.electricity_maps_carbon_intensity",
+    "fossil_fuel_percentage": "sensor.electricity_maps_fossil_fuel_percentage"
+  },
+  "solar_forecast": {
+    "today": "sensor.energy_production_today",
+    "tomorrow": "sensor.energy_production_tomorrow",
+    "remaining": "sensor.energy_production_today_remaining",
+    "power_now": "sensor.power_production_now"
   }
 }
