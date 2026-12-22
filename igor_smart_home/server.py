@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, parse_qs, urlencode
 from datetime import datetime, timezone, timedelta
-import math
+import math, threading
 BASE=Path(__file__).parent
 CONFIG_FILE=Path('/config/devices.json')
 try:
@@ -21,7 +21,7 @@ CONTROLS[CFG['ev']['pause']]=('switch',{'turn_on','turn_off'})
 CAMERAS={x['id'] for x in CFG['cameras']}
 ALLOWED={CFG['weather']}|set(CFG['energy'].values())|set(CFG['ev'].values())|{CFG['garage']}|set(CONTROLS)|CAMERAS|{x['id'] for key in ('media','nas') for x in CFG[key]}
 # Optional read-only sensors; never added to the control allowlist.
-OPTIONAL_FIELDS={'vehicle':('soc','range','target','end'),'solar_forecast':('today','tomorrow','remaining','power_now')}
+OPTIONAL_FIELDS={'vehicle':('soc','range','target','end','program'),'solar_forecast':('today','tomorrow','remaining','power_now')}
 for section,fields in OPTIONAL_FIELDS.items():
     values=CFG.get(section,{})
     if isinstance(values,dict):
@@ -31,8 +31,6 @@ def vehicle_aliases(items):
     A configured vehicle.soc takes precedence. No personal identifiers leave the local panel.
     """
     vehicle=CFG.get('vehicle',{})
-    if isinstance(vehicle,dict) and vehicle.get('soc'):
-        return {}
     by_id={s.get('entity_id',''):s for s in items}
     suffix='_state_of_charge'
     matches=[]
@@ -44,15 +42,62 @@ def vehicle_aliases(items):
         if (base+'_range_electric' in by_id and base+'_max_state_of_charge' in by_id
             and item.get('attributes',{}).get('unit_of_measurement')=='%'):
             matches.append(base)
+    if isinstance(vehicle,dict) and vehicle.get('soc'):
+        matches=[b for b in matches if b+suffix==vehicle['soc']]
     if len(matches)!=1:
         return {}
     base=matches[0]
     out={}
-    for key,suf in [('soc',suffix),('range','_range_electric'),('target','_max_state_of_charge'),('end','_end_of_charge')]:
+    for key,suf in [('soc',suffix),('range','_range_electric'),('target','_max_state_of_charge'),('end','_end_of_charge'),('program','_selected_charge_program')]:
         item=by_id.get(base+suf)
         if item:
             out['sensor.igor_vehicle_'+key]={'state':item['state'],'unit':item.get('attributes',{}).get('unit_of_measurement',''),'updated':item.get('last_updated')}
     return out
+# Restrict V2C setpoint to the existing configured current entity and matching
+# physical installation limits. Never change maximum, topology or load balancing.
+CURRENT=CFG['ev']['current']
+PREFIX=CURRENT.removeprefix('number.').removesuffix('_intensidad') if CURRENT.endswith('_intensidad') else ''
+MAX_CURRENT=CFG['ev'].get('max_current') or ('number.'+PREFIX+'_intensidad_maxima' if PREFIX else '')
+MIN_CURRENT=CFG['ev'].get('min_current') or ('number.'+PREFIX+'_intensidad_minima' if PREFIX else '')
+PHASE=CFG['ev'].get('phase') or ('select.'+PREFIX+'_modo_de_carga' if PREFIX else '')
+ALLOWED.update(x for x in (MAX_CURRENT,MIN_CURRENT,PHASE) if x)
+GARAGE=CFG.get('garage_control',{})
+GARAGE_ENABLED=GARAGE.get('pulse_mode_confirmed') is True and CFG['garage'].startswith('switch.')
+GARAGE_LOCK=threading.Lock()
+LAST_PULSE=0
+def read_state(eid):
+    raw,_=upstream('states/'+eid)
+    return json.loads(raw)
+def charge_limits(items):
+    by_id={s.get('entity_id'):s for s in items}
+    try:
+        current=by_id[CURRENT]; a=current['attributes']
+        low=max(float(a['min']),float(by_id[MIN_CURRENT]['state']))
+        high=min(float(a['max']),float(by_id[MAX_CURRENT]['state']))
+        step=float(a['step'])
+        if (by_id[PHASE]['state']!='monophasic' or
+            by_id[CFG['ev']['dynamic']]['state']!='on' or
+            a.get('unit_of_measurement')!='A' or
+            not all(math.isfinite(x) for x in (low,high,step)) or
+            not 0<low<=high<=32 or step<=0): return None
+        return {'min':low,'max':high,'step':step,'base':float(a['min']),'voltage':230}
+    except (ValueError,TypeError,KeyError): return None
+def control_current(value):
+    if isinstance(value,bool) or not isinstance(value,(int,float)) or not math.isfinite(value):
+        raise ValueError()
+    items=[read_state(e) for e in (CURRENT,MIN_CURRENT,MAX_CURRENT,PHASE,CFG['ev']['dynamic'])]
+    limits=charge_limits(items)
+    if not limits or not limits['min']<=value<=limits['max'] or abs((value-limits['base'])/limits['step']-round((value-limits['base'])/limits['step']))>1e-6:
+        raise ValueError()
+    upstream('services/number/set_value',{'entity_id':CURRENT,'value':value})
+def garage_pulse():
+    global LAST_PULSE
+    if not GARAGE_ENABLED: raise ValueError()
+    with GARAGE_LOCK:
+        if time.monotonic()-LAST_PULSE<8 or read_state(CFG['garage'])['state']!='off':
+            raise ValueError()
+        LAST_PULSE=time.monotonic()
+        upstream('services/switch/turn_on',{'entity_id':CFG['garage']})
 HISTORY={'pv':CFG['energy']['pv'],'load':CFG['energy']['load'],'ev':CFG['ev']['power']}
 def history(hours):
     end=datetime.now(timezone.utc); start=end-timedelta(hours=hours)
@@ -112,7 +157,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
-        static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png'}
+        static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png','/eqb.png':'eqb.png','/trydan.png':'trydan.png'}
         if path in static:
             ext=static[path].split('.')[-1]
             return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png'}[ext])
@@ -127,7 +172,7 @@ class Handler(BaseHTTPRequestHandler):
                     if item['entity_id']==CFG['weather']:
                         attrs=item.get('attributes',{})
                         out[CFG['weather']]['weather']={k:attrs[k] for k in ('temperature','temperature_unit','humidity','wind_speed','wind_speed_unit') if k in attrs}
-                return self.js(200,{'states':out,'time':time.time()})
+                return self.js(200,{'states':out,'time':time.time(),'charge_limits':charge_limits(items),'garage_enabled':GARAGE_ENABLED})
             except Exception as e: return self.error(e)
         if path=='/api/history':
             try:
@@ -155,9 +200,16 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=1024: raise ValueError()
             data=json.loads(self.rfile.read(n)); entity=data['entity']; action=data['action']
+            if entity==CURRENT and action=='set_value':
+                control_current(data.get('value'))
+                return self.js(200,{'ok':True})
+            if entity==CFG['garage'] and action=='pulse':
+                garage_pulse()
+                return self.js(200,{'ok':True})
             domain,actions=CONTROLS[entity]
             if action not in actions: raise ValueError()
-        except (ValueError,TypeError,KeyError): return self.js(400,{'error':'Acción no permitida'})
+        except (ValueError,TypeError,KeyError): return self.js(400,{'error':'Acción no permitida o límites/estado no válidos'})
+        except Exception as e: return self.error(e)
         try:
             upstream('services/'+domain+'/'+action,{'entity_id':entity})
             return self.js(200,{'ok':True})
