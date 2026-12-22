@@ -174,3 +174,28 @@ button,[data-theme="middle-earth"] button{background:var(--button);border-color:
 #cam-dialog-status{color:var(--green);font-size:12px;margin-left:auto;margin-right:10px}.cam-dialog img:not([src]){min-height:180px;visibility:hidden}
 @media(min-width:850px) and (max-width:1150px){.retro-cameras{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.retro-cameras{grid-template-columns:1fr;max-width:520px;margin:auto}.retro-room-trim{margin-bottom:5px}.tv-cabinet{padding:12px}.tv-status{font-size:12px}}
+
+/* Private illustration: same home throughout all visual themes, with local-only image route. */
+.scene-photo.private-house{position:relative;background-image:none;background-color:var(--panel);overflow:hidden;isolation:isolate}
+.scene-photo.private-house::before{content:"";position:absolute;inset:0;background-image:url("private-house.png");background-position:center;background-size:contain;background-repeat:no-repeat;z-index:-1;filter:var(--house-filter,none)}
+.scene-photo.private-house::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--house-tint,transparent)}
+.photo-flow.private-house{aspect-ratio:16/9}
+.private-house.scene-winter{--house-filter:saturate(.64) brightness(1.05);--house-tint:radial-gradient(circle at 15% 13%,#fff9 0 1px,transparent 2px) 0 0/32px 38px,linear-gradient(135deg,#d9effb24,transparent 70%)}
+.private-house.scene-christmas{--house-filter:saturate(.86) sepia(.06);--house-tint:radial-gradient(circle at 5% 2%,#ffd777 0 2px,transparent 4px) 0 0/29px 100% repeat-x,linear-gradient(180deg,#26473435,transparent 35%)}
+.private-house.scene-spring{--house-filter:saturate(1.07) brightness(1.04);--house-tint:linear-gradient(135deg,#f9dfed28,transparent 40%)}
+.private-house.scene-summer{--house-filter:saturate(1.15) contrast(1.02);--house-tint:linear-gradient(130deg,#ffdfa52f,transparent 40%)}
+.private-house.scene-autumn{--house-filter:sepia(.20) saturate(1.05);--house-tint:linear-gradient(130deg,#d48b3a31,transparent 62%)}
+.private-house.scene-carnival{--house-filter:saturate(1.11);--house-tint:linear-gradient(130deg,#ae61dc24,transparent 55%)}
+.private-house.scene-valentine{--house-filter:saturate(.92);--house-tint:linear-gradient(140deg,#f6a0ad35,transparent 60%)}
+.private-house.scene-middle-earth{--house-filter:sepia(.26) saturate(.80) contrast(1.04);--house-tint:linear-gradient(145deg,#83653333,transparent 42%)}
+.private-house .house-ornament{position:absolute;z-index:2;right:9px;top:8px;display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:#172b30b8;box-shadow:0 2px 6px #0003;pointer-events:none}
+.photo-flow.private-house .house-ornament{right:7px;top:7px;width:29px;height:29px}
+.private-house .house-ornament .decor-art,.photo-flow.private-house .house-ornament svg{position:static;width:24px;height:24px;inset:auto}
+.graphic-sample .private-house .house-ornament{display:none}
+.theme-grid .theme-preview.private-house{aspect-ratio:16/9}
+.private-house .house-tag rect{fill:#101c29e8;stroke:#ffffff42;stroke-width:1}
+.private-house .house-tag text{fill:#fff;font-size:12px;font-weight:650;font-family:system-ui,sans-serif}
+.private-house .house-tag text+text{font-size:13px;font-weight:750}
+.private-house .house-tag.solar text+text{fill:#ffe065}.private-house .house-tag.batterywire text+text{fill:#74f6a8}.private-house .house-tag.gridwire text+text{fill:#8bc9ff}.private-house .house-tag.evwire text+text{fill:#e2b9ff}
+@media(max-width:550px){.photo-flow.private-house .house-tag text{font-size:14px}.photo-flow.private-house .house-ornament{width:24px;height:24px}}
+.private-house .house-charge-cable{fill:none;stroke:#151b20;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff9)}
