@@ -42,3 +42,7 @@ En Temas elige uno de los siete temas estacionales, Tierra Media, Contemporáneo
 El programa del EQB se obtiene de MercedesME (sensor `selected_charge_program`) cuando está disponible. Si no se detecta, configura `vehicle.program` con su identificador exacto. No se modifica el programa del vehículo ni la topología del Trydan. La potencia solicitada se traduce a amperios en monofásica nominal a 230 V: se exige control dinámico activo y límites de intensidad mínimos/máximos legibles; la potencia real puede ser distinta. En caso de faltar las entidades, configura `ev.max_current`, `ev.min_current` y `ev.phase` con las entidades correctas. El control de inicio libera la pausa de sesión; no obliga al vehículo a cargar.
  
 El relé de la puerta **debe estar configurado físicamente como pulso con autoapagado** antes de activar la opción privada `"garage_control": {"pulse_mode_confirmed": true}`. El panel no simula un sensor de posición: solo recuerda la última posición confirmada visualmente en cada navegador. Después de un pulso, la posición vuelve a no confirmada. Nunca se cambia el relé a modo permanente desde el panel.
+
+### Cámaras (0.4.2)
+
+La vista utiliza el flujo MJPEG de las entidades de cámara configuradas en el inventario privado. Solo funciona si Home Assistant ofrece ese flujo. La vista ampliada reutiliza los mismos fotogramas, sin abrir una segunda conexión. El estado En directo indica recepción de fotogramas, no garantiza latencia cero. Se reintenta si se pierde la señal. No modifica la grabación de Synology.

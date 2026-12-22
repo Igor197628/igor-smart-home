@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.2
+- Cámaras en directo mediante el flujo MJPEG local de Home Assistant; reconexión automática, sin abrir puertos.
+- Televisores retro de los años 70 con decoración por tema, ampliación y reconexión manual.
+- Se cierran las conexiones al salir de Cámaras o esconder la aplicación. Grabaciones de Synology sin cambios.
+
 ## 0.4.0
 - Nueva interfaz adaptada a tablet: vivienda ilustrada, navegación compacta, controles favoritos, habitaciones y resumen V2C al pie.
 - Siete temas completos (Invierno, Navidad, Primavera, Verano, Otoño, Carnavales y San Valentín), Tierra Media y Contemporáneo. Selector automático estacional, modo claro/oscuro.
