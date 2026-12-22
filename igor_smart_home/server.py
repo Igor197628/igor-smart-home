@@ -19,6 +19,7 @@ CONTROLS={x['id']:('switch',{'turn_on','turn_off'}) for x in CFG['lights']}
 CONTROLS[CFG['ev']['led']]=('light',{'turn_on','turn_off'})
 CONTROLS[CFG['ev']['pause']]=('switch',{'turn_on','turn_off'})
 CAMERAS={x['id'] for x in CFG['cameras']}
+CAMERA_STREAM_SLOTS=threading.BoundedSemaphore(8)
 ALLOWED={CFG['weather']}|set(CFG['energy'].values())|set(CFG['ev'].values())|{CFG['garage']}|set(CONTROLS)|CAMERAS|{x['id'] for key in ('media','nas') for x in CFG[key]}
 # Optional read-only sensors; never added to the control allowlist.
 OPTIONAL_FIELDS={'vehicle':('soc','range','target','end','program'),'solar_forecast':('today','tomorrow','remaining','power_now')}
@@ -154,6 +155,40 @@ class Handler(BaseHTTPRequestHandler):
     def js(self,status,obj): self.send(status,json.dumps(obj,ensure_ascii=False).encode())
     def error(self,err):
         self.js(502,{'error': 'Home Assistant no respondió correctamente'+(f' (HTTP {err.code})' if isinstance(err,HTTPError) else '')})
+    def camera_stream(self,entity):
+        if entity not in CAMERAS or not re.fullmatch(r'camera\.[a-z0-9_]+',entity):
+            return self.js(404,{'error':'Cámara no autorizada'})
+        if not CAMERA_STREAM_SLOTS.acquire(blocking=False):
+            return self.js(503,{'error':'Demasiadas cámaras abiertas'})
+        started=False
+        try:
+            if not TOKEN: raise RuntimeError('Sin token interno')
+            req=Request(API+'camera_proxy_stream/'+entity,headers={'Authorization':'Bearer '+TOKEN,'Accept':'multipart/x-mixed-replace'})
+            with urlopen(req,timeout=20) as res:
+                mime=res.headers.get('Content-Type','')
+                if res.headers.get_content_type()!='multipart/x-mixed-replace' or not res.headers.get_param('boundary'):
+                    return self.js(502,{'error':'Flujo MJPEG no disponible'})
+                self.send_response(200)
+                self.send_header('Content-Type',mime)
+                self.send_header('Cache-Control','no-store, no-transform')
+                self.send_header('X-Content-Type-Options','nosniff')
+                self.send_header('X-Accel-Buffering','no')
+                self.send_header('Connection','close')
+                self.close_connection=True
+                started=True
+                self.end_headers()
+                self.connection.settimeout(15)
+                while True:
+                    data=res.read1(65536)
+                    if not data: break
+                    self.wfile.write(data)
+                    self.wfile.flush()
+        except (BrokenPipeError,ConnectionResetError):
+            pass
+        except Exception as err:
+            if not started: return self.error(err)
+        finally:
+            CAMERA_STREAM_SLOTS.release()
     def do_GET(self):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
@@ -183,6 +218,8 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/api/forecast':
             try: return self.js(200,{'forecast':forecast()})
             except Exception as e: return self.error(e)
+        if path.startswith('/api/camera-stream/'):
+            return self.camera_stream(path.rsplit('/',1)[1])
         if path.startswith('/api/camera/'):
             entity=path.rsplit('/',1)[1]
             if entity not in CAMERAS: return self.js(404,{'error':'Cámara no autorizada'})

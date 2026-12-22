@@ -1,6 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let cfg,nonce,states={},page='home',last=0,online=false,busy=false,camTick=0,room='Todas',hours=24,history=null,historyAt=0,historyError='',histBusy=false,forecast=[],forecastAt=0,forecastBusy=false,forecastError=false;
+let cfg,nonce,states={},page='home',last=0,online=false,busy=false,room='Todas',hours=24,history=null,historyAt=0,historyError='',histBusy=false,forecast=[],forecastAt=0,forecastBusy=false,forecastError=false;
 const icons={
  home:'<path d="M3 11 12 3l9 8v9a1 1 0 0 1-1 1h-5v-6a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v6H4a1 1 0 0 1-1-1z"/>',
  energy:'<path d="M13 2 4 14h7l-1 8 10-13h-7z"/>',
@@ -272,21 +272,89 @@ let weatherOpen=false,themeRenderKey='';
 function favorites(){let sorted=[...cfg.lights].sort((a,b)=>Number(pins.includes(b.id))-Number(pins.includes(a.id))||(counts[b.id]||0)-(counts[a.id]||0));return '<h2 class="section">Favoritos y más usados</h2><div class="compact-list">'+sorted.slice(0,6).map(compact).join('')+'</div>'}
 function roomList(){let entries=[...cfg.lights.map(d=>({...d,type:'light'})),...cfg.cameras.map(d=>({...d,type:'camera'})),...cfg.media.map(d=>({...d,type:'media'})),{id:cfg.garage,name:'Puerta del garaje',room:'Garaje',type:'garage'},{id:cfg.ev.power,name:'V2C Trydan',room:'Garaje',type:'ev'}];let rooms=[...new Set(entries.map(d=>d.room))].sort((a,b)=>a.localeCompare(b,'es'));return '<div class="room-tabs">'+['Todas',...rooms].map(r=>'<button class="'+(r===room?'selected':'')+'" data-room="'+esc(r)+'">'+esc(r)+'</button>').join('')+'</div>'+rooms.filter(r=>room==='Todas'||r===room).map(r=>{let list=entries.filter(d=>d.room===r);return '<section class="room-group"><h2>'+esc(r)+' <small>'+list.length+' dispositivos</small></h2><div class="room-devices">'+list.map(d=>d.type==='light'?compact(d):'<article class="compact-item"><span class="symbol">'+icon({camera:'cameras',media:'media',garage:'garage',ev:'car'}[d.type])+'</span><div class="compact-name"><strong>'+esc(d.name)+'</strong><span>'+esc(d.type==='ev'?val(d.id):d.type==='garage'?'Relé · '+pretty(d.id):pretty(d.id))+'</span></div><button class="secondary" data-page="'+(d.type==='camera'?'cameras':d.type==='media'?'media':'garage')+'">Ver</button></article>').join('')+'</div></section>'}).join('')+'<p class="tiny">Clasificación inicial basada en los nombres del inventario de Home Assistant.</p>'}
 function evCard(){let e=cfg.ev;return '<div class="card"><div class="ev-heading"><span class="ev-icon">'+icon('car')+'</span><div><div class="muted">V2C Trydan · Garaje</div><div class="large">'+esc(val(e.power))+'</div></div></div>'+row('Vehículo',state(e.connected)==='on'?'Conectado':ok(e.connected)?'Desenchufado':'No disponible')+row('Recarga',state(e.charging)==='on'?'Cargando':ok(e.charging)?'En espera':'No disponible')+row('Sesión',val(e.energy,2))+row('Control dinámico',pretty(e.dynamic))+'</div>'}
-function cameras(){return '<div class="grid camgrid">'+cfg.cameras.map(d=>'<article class="card cam"><img alt="Captura de '+esc(d.name)+'" data-cam="'+esc(d.id)+'" src="api/camera/'+encodeURIComponent(d.id)+'?t='+Date.now()+'"><div class="camtitle"><strong>'+icon('cameras')+' '+esc(d.name)+'</strong><button class="secondary" data-expand="'+esc(d.id)+'">Ampliar</button></div></article>').join('')+'</div><p class="tiny">Capturas actualizadas cada 20 segundos · Grabaciones en Synology. Vídeo en directo pendiente.</p>'}
+const cameraSessions=new Map();
+let expandedCamera=null;
+const jpegHeaderEnd=new Uint8Array([13,10,13,10]);
+function bytesAt(hay,needle,start=0){outer:for(let i=start;i<=hay.length-needle.length;i++){for(let j=0;j<needle.length;j++)if(hay[i+j]!==needle[j])continue outer;return i}return -1}
+async function readCameraFrames(response,frame){
+ const mime=response.headers.get('Content-Type')||'', match=mime.match(/boundary\s*=\s*(?:"([^"]+)"|([^;\s]+))/i);
+ if(!response.ok||!response.body||!/^multipart\/x-mixed-replace/i.test(mime)||!match)throw Error('Flujo no disponible');
+ const mark=new TextEncoder().encode('--'+(match[1]||match[2])), next=new TextEncoder().encode('\r\n--'+(match[1]||match[2]));
+ const reader=response.body.getReader();let buf=new Uint8Array(),initial=false,search=0;
+ try{while(true){
+  const {done,value}=await reader.read();if(done)break;
+  const merged=new Uint8Array(buf.length+value.length);merged.set(buf);merged.set(value,buf.length);buf=merged;
+  if(buf.length>10*1024*1024)throw Error('Fotograma demasiado grande');
+  if(!initial){const first=bytesAt(buf,mark);if(first<0){buf=buf.slice(Math.max(0,buf.length-mark.length));continue}buf=buf.slice(first+mark.length);initial=true;}
+  let cut;while((cut=bytesAt(buf,next,search))>=0){
+    const part=buf.subarray(0,cut),header=bytesAt(part,jpegHeaderEnd);
+    if(header>=0){const image=part.subarray(header+4);if(image.length>4&&image[0]===255&&image[1]===216&&image[image.length-2]===255&&image[image.length-1]===217)frame(image);}
+    buf=buf.slice(cut+next.length);search=0;
+    if(buf[0]===45&&buf[1]===45)return;
+  }
+  search=Math.max(0,buf.length-next.length+1);
+ }}finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+}
+function cameraCard(id){return Array.from(document.querySelectorAll('.retro-tv')).find(el=>el.dataset.camera===id)}
+function cameraStatus(session,status,live=false){
+ const card=cameraCard(session.id);if(card){card.classList.toggle('tv-live',live);card.querySelector('.tv-status').textContent=status;card.querySelector('.tv-screen').setAttribute('aria-label',session.name+' · '+status+' · Ampliar')}
+ if(expandedCamera===session.id)$('#cam-dialog-status').textContent=status;
+}
+function clearCameraImage(session){
+ const card=cameraCard(session.id);if(card)card.querySelector('img').removeAttribute('src');
+ if(expandedCamera===session.id)$('#cam-dialog-image').removeAttribute('src');
+ if(session.url){URL.revokeObjectURL(session.url);session.url=null}
+}
+function endCamera(id){const s=cameraSessions.get(id);if(!s)return;cameraSessions.delete(id);s.controller?.abort();clearTimeout(s.retry);clearInterval(s.watch);clearCameraImage(s)}
+function stopCameras(){for(const id of cameraSessions.keys())endCamera(id);if($('#camdialog').open)$('#camdialog').close();expandedCamera=null}
+function startCamera(d){
+ if(page!=='cameras'||document.hidden||cameraSessions.has(d.id))return;
+ const s={id:d.id,name:d.name,url:null,last:0,shown:0};cameraSessions.set(d.id,s);
+ async function connect(){
+  if(cameraSessions.get(d.id)!==s)return;
+  s.controller=new AbortController();s.last=Date.now();s.shown=0;cameraStatus(s,'Conectando…');
+  s.watch=setInterval(()=>{if(Date.now()-s.last>20000)s.controller.abort()},2000);
+  try{
+   const res=await fetch('api/camera-stream/'+encodeURIComponent(d.id),{signal:s.controller.signal,cache:'no-store'});
+   await readCameraFrames(res,bytes=>{
+    if(cameraSessions.get(d.id)!==s)return;
+    const now=Date.now();s.last=now;if(now-s.shown<100)return;s.shown=now;
+    const url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})),old=s.url;s.url=url;
+    const card=cameraCard(d.id);if(card)card.querySelector('img').src=url;
+    if(expandedCamera===d.id)$('#cam-dialog-image').src=url;
+    if(old)URL.revokeObjectURL(old);cameraStatus(s,'En directo',true);
+   });
+  }catch{}finally{
+   clearInterval(s.watch);
+   if(cameraSessions.get(d.id)===s){clearCameraImage(s);cameraStatus(s,'Sin señal · reintentando');s.retry=setTimeout(connect,3500)}
+  }
+ }
+ connect();
+}
+function updateCameraRoom(){
+ const room=$('.retro-room');if(!room)return;
+ const d=activeDecoration(),key=effectiveTheme()+'|'+d;
+ if(room.dataset.look!==key){room.dataset.look=key;room.querySelectorAll('.tv-ornament').forEach(el=>{el.innerHTML=d==='none'?'':decorArt(d)})}
+ if(!document.hidden)cfg.cameras.forEach(startCamera);
+}
+function cameras(){return '<section class="retro-room"><div class="retro-room-trim" aria-hidden="true"><span class="tv-ornament"></span><span class="trim-line"></span><span class="tv-ornament"></span></div><div class="retro-cameras">'+cfg.cameras.map(d=>'<article class="retro-tv" data-camera="'+esc(d.id)+'"><div class="tv-aerial" aria-hidden="true"><i></i><i></i></div><div class="tv-cabinet"><button class="tv-screen" data-expand="'+esc(d.id)+'" aria-label="Ampliar '+esc(d.name)+'"><img alt="Vídeo de '+esc(d.name)+'" data-cam="'+esc(d.id)+'"><span class="tv-status">Conectando…</span></button><div class="tv-controls"><div class="tv-brand">IGOR</div><button data-expand="'+esc(d.id)+'" class="tv-dial" title="Ampliar" aria-label="Ampliar '+esc(d.name)+'">'+icon('cameras')+'</button><button data-reconnect="'+esc(d.id)+'" class="tv-dial" title="Reconectar" aria-label="Reconectar '+esc(d.name)+'">'+icon('refresh')+'</button><div class="tv-speaker" aria-hidden="true"></div><span class="tv-led" aria-hidden="true"></span></div></div><div class="tv-feet" aria-hidden="true"></div><h3>'+esc(d.name)+'</h3></article>').join('')+'</div><p class="tiny tv-note">Vídeo en directo · Pulsa una pantalla para ampliarla · Grabación independiente en Synology</p></section>'}
 function render(){if(!cfg)return;document.documentElement.dataset.page=page;$('#header-weather-slot').innerHTML=page==='home'?headerWeather():'';if(page==='home')$('#header-weather-slot button')?.setAttribute('aria-expanded',String(weatherOpen));$('#page-title').textContent=page==='home'?'Tu hogar':pages.find(p=>p[0]===page)[2];$('#nav').innerHTML=pages.map(([id,ico,label])=>'<button data-page="'+id+'" class="'+(page===id?'active':'')+'"><span>'+icon(ico)+'</span>'+label+'</button>').join('');const e=cfg.energy,v=cfg.ev;let html='';
 if(page==='home')html=(weatherOpen?'<div class="weather-expanded">'+weatherCard()+'</div>':'')+'<div class="home-top">'+energyMap()+'<aside class="home-aside">'+roomShortcuts()+favorites()+'</aside></div>'+compactCharge();
 if(page==='energy')html=energyMap()+solarForecastCard()+'<div class="grid split">'+chartCard('energy')+'<div class="card"><div class="muted">Energía de hoy</div>'+row('Producción FV',val(e.pv_day,2))+row('Consumo',val(e.load_day,2))+row('Importación de red',val(e.grid_in,2))+row('Exportación de red',val(e.grid_out,2))+row('Potencia batería (con signo)',val(e.battery))+row('Carga batería',val(e.bat_in,2))+row('Descarga batería',val(e.bat_out,2))+'</div></div><div class="card alarm"><strong>Estado del inversor</strong><p>'+esc(pretty(e.inverter))+'</p><p class="warning">'+esc(pretty(e.alarm))+'</p><div class="tiny">Contrastar las alarmas con FusionSolar; no se modifican parámetros eléctricos.</div></div>';
 if(page==='lights')html=roomList();
 if(page==='garage')html='<div class="garage-main">'+vehicleCard()+v2cControls()+'</div><div class="garage-secondary">'+doorCard()+chartCard('ev')+'</div>'+activeEstimate();
-if(page==='cameras'){if($('#content').querySelector('[data-cam]')&&camTick&&Date.now()-camTick<20000)return;html=cameras();camTick=Date.now()}
+if(page==='cameras'){if($('.retro-room')){updateCameraRoom();return}html=cameras()}else if(cameraSessions.size)stopCameras()
 if(page==='media')html='<div class="grid devicegrid">'+cfg.media.map(d=>'<article class="card device"><div class="symbol">'+icon('media')+'</div><h3>'+esc(d.name)+'</h3><span class="tiny">'+esc(d.room)+' · '+esc(pretty(d.id))+'</span></article>').join('')+'</div><p class="tiny">Monitorización multimedia inicial. No se envían órdenes a televisores.</p>';
 if(page==='themes')html=themesPage();
-if(page==='settings')html='<div class="grid split"><div class="card"><h2 class="section">Conexión</h2>'+row('Home Assistant',online?'Conectado':'Sin respuesta')+row('Última lectura',last?new Date(last).toLocaleTimeString('es-ES'):'—')+row('Entidades del panel',Object.keys(states).length.toString())+row('Versión','0.4.1')+'<p class="tiny">Actualización cada 5 segundos. Preferencias y uso guardados en este navegador.</p></div><div class="card"><h2 class="section">Synology</h2>'+cfg.nas.map(d=>row(d.name,pretty(d.id)+(states[d.id]?.unit?' '+states[d.id].unit:''))).join('')+'</div></div>';
-if(page==='themes'&&themeRenderKey===html)return;themeRenderKey=page==='themes'?html:'';$('#content').innerHTML=html;drawCharts()}
+if(page==='settings')html='<div class="grid split"><div class="card"><h2 class="section">Conexión</h2>'+row('Home Assistant',online?'Conectado':'Sin respuesta')+row('Última lectura',last?new Date(last).toLocaleTimeString('es-ES'):'—')+row('Entidades del panel',Object.keys(states).length.toString())+row('Versión','0.4.2')+'<p class="tiny">Actualización cada 5 segundos. Preferencias y uso guardados en este navegador.</p></div><div class="card"><h2 class="section">Synology</h2>'+cfg.nas.map(d=>row(d.name,pretty(d.id)+(states[d.id]?.unit?' '+states[d.id].unit:''))).join('')+'</div></div>';
+if(page==='themes'&&themeRenderKey===html)return;themeRenderKey=page==='themes'?html:'';$('#content').innerHTML=html;if(page==='cameras')updateCameraRoom();drawCharts()}
 async function getHistory(force=false){if(!cfg||histBusy||(!force&&Date.now()-historyAt<60000))return;histBusy=true;let h=hours;try{const data=await api('api/history?hours='+h);if(h===hours){history=data;historyError='';historyAt=Date.now()}}catch(e){if(h===hours){history=null;historyError='Histórico no disponible: '+e.message;historyAt=Date.now()}}finally{histBusy=false;if(h!==hours){getHistory(true);return}if(['energy','garage'].includes(page))render()}}
 async function getForecast(){if(!cfg||forecastBusy||Date.now()-forecastAt<15*60000)return;forecastBusy=true;try{forecast=(await api('api/forecast')).forecast||[];forecastError=!forecast.length}catch{forecast=[];forecastError=true}finally{forecastBusy=false;forecastAt=Date.now();if(page==='home')render()}}
 async function refresh(){if(busy)return;try{const r=await api('api/states');states=r.states;chargeLimits=r.charge_limits||null;garageEnabled=r.garage_enabled===true;online=true;last=Date.now();$('#notice').textContent=''}catch(e){online=false;$('#notice').textContent='Sin conexión con Home Assistant. Los valores anteriores pueden estar desactualizados. '+e.message}$('#linkdot').classList.toggle('online',online);$('#linktext').textContent=online?'Red local conectada':'Sin conexión';render();if(online&&['energy','garage'].includes(page))getHistory();if(online&&page==='home')getForecast()}
-function expand(id){let d=cfg.cameras.find(x=>x.id===id);if(!d)return;let dia=$('#camdialog');$('#cam-dialog-title').textContent=d.name;$('#cam-dialog-image').src='api/camera/'+encodeURIComponent(id)+'?t='+Date.now();dia.showModal()}
+function expand(id){let d=cfg.cameras.find(x=>x.id===id);if(!d)return;let dia=$('#camdialog'),s=cameraSessions.get(id);expandedCamera=id;$('#cam-dialog-title').textContent=d.name;$('#cam-dialog-status').textContent=cameraCard(id)?.querySelector('.tv-status').textContent||'Conectando…';if(s?.url)$('#cam-dialog-image').src=s.url;else $('#cam-dialog-image').removeAttribute('src');if(!dia.open)dia.showModal()}
+$('#camdialog').addEventListener('close',()=>{expandedCamera=null;$('#cam-dialog-image').removeAttribute('src')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCameras();else if(page==='cameras')updateCameraRoom()});
+window.addEventListener('pagehide',stopCameras);
 document.addEventListener('click',async e=>{const img=e.target.closest('img[data-cam]');if(img){expand(img.dataset.cam);return}const b=e.target.closest('button');if(!b)return;
 if(b.id==='cam-close'){$('#camdialog').close();return}
 if(b.dataset.themeChoice&&themeOptions.some(t=>t[0]===b.dataset.themeChoice)){theme=b.dataset.themeChoice;writeLocal('theme',theme);applyTheme();render();return}
@@ -295,8 +363,9 @@ if(b.dataset.decorChoice&&seasonOptions.some(t=>t[0]===b.dataset.decorChoice)){s
 if(b.dataset.graphicChoice&&graphicOptions.some(t=>t[0]===b.dataset.graphicChoice)){graphicPrefs[effectiveTheme()]=b.dataset.graphicChoice;writeLocal('graphics',graphicPrefs);applyTheme();render();return}
 if(b.dataset.modeChoice&&modeOptions.some(t=>t[0]===b.dataset.modeChoice)){mode=b.dataset.modeChoice;writeLocal('mode',mode);applyTheme();render();return}
 if(b.hasAttribute('data-weather-toggle')){weatherOpen=!weatherOpen;render();return}
+if(b.dataset.reconnect){const d=cfg.cameras.find(x=>x.id===b.dataset.reconnect);if(d){endCamera(d.id);startCamera(d)}return}
 if(b.dataset.expand){expand(b.dataset.expand);return}
-if(b.dataset.page){if(!pages.some(p=>p[0]===b.dataset.page))return;if(b.dataset.roomNav)room=b.dataset.roomNav;page=b.dataset.page;camTick=0;render();if(['energy','garage'].includes(page))getHistory();if(page==='home')getForecast();return}
+if(b.dataset.page){if(!pages.some(p=>p[0]===b.dataset.page))return;if(b.dataset.roomNav)room=b.dataset.roomNav;page=b.dataset.page;render();if(['energy','garage'].includes(page))getHistory();if(page==='home')getForecast();return}
 if(b.dataset.room){room=b.dataset.room;render();return}
 if(b.dataset.hours){hours=Number(b.dataset.hours);history=null;historyAt=0;historyError='';getHistory(true);render();return}
 if(b.dataset.pin){let id=b.dataset.pin;pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];writeLocal('pins',pins);render();return}
@@ -310,7 +379,7 @@ if(b.hasAttribute('data-apply-power')||b.dataset.session||b.hasAttribute('data-g
  else {if(!garageEnabled||!confirm('¿Accionar la puerta? Comprueba visualmente que no haya personas ni obstáculos.'))return;body={entity:cfg.garage,action:'pulse'}}
  busy=true;render();try{await api('api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Nonce':nonce},body:JSON.stringify(body)});if(body.action==='pulse'){garageMemory.pulseAt=Date.now();writeLocal('garageMemory',garageMemory)}}catch(err){alert(err.message)}finally{busy=false;await refresh()}return
 }
-if(b.dataset.entity&&!busy&&online){let id=b.dataset.entity;if(id===cfg.ev.pause&&!confirm('¿Confirmas cambiar el estado de pausa de la recarga?'))return;busy=true;render();try{await api('api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Nonce':nonce},body:JSON.stringify({entity:id,action:b.dataset.action})});counts[id]=(counts[id]||0)+1;writeLocal('usage',counts)}catch(err){alert(err.message)}finally{busy=false;await refresh()}}else if(b.id==='refresh'){camTick=0;historyAt=0;forecastAt=0;await refresh()}});
+if(b.dataset.entity&&!busy&&online){let id=b.dataset.entity;if(id===cfg.ev.pause&&!confirm('¿Confirmas cambiar el estado de pausa de la recarga?'))return;busy=true;render();try{await api('api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Nonce':nonce},body:JSON.stringify({entity:id,action:b.dataset.action})});counts[id]=(counts[id]||0)+1;writeLocal('usage',counts)}catch(err){alert(err.message)}finally{busy=false;await refresh()}}else if(b.id==='refresh'){historyAt=0;forecastAt=0;await refresh()}});
 function clock(){let d=new Date();if(effectiveTheme(d)!==lastEffective){applyTheme();if(cfg)render()}document.documentElement.dataset.decor=activeDecoration(d);const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration(d)==='none'?'':decorArt(activeDecoration(d));$('#date').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});$('#clock').textContent=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
 window.addEventListener('resize',()=>drawCharts());
 (async()=>{applyTheme();clock();setInterval(clock,30000);try{const c=await api('api/config');cfg=c.devices;nonce=c.nonce;if(!Array.isArray(pins)){pins=(cfg.favorite_ids||cfg.lights.slice(0,3).map(d=>d.id)).filter(id=>cfg.lights.some(d=>d.id===id));writeLocal('pins',pins)}render();await refresh();setInterval(refresh,5000)}catch(e){$('#notice').textContent='No se pudo iniciar el panel: '+e.message}})();
