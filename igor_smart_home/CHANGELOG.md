@@ -41,3 +41,9 @@
 
 ## 0.2.0
 - Meteorología, gráficas de potencia, favoritos y habitaciones.
+
+## 0.4.1
+- Garaje: EQB AMG Black Edition y cargador Trydan con cable y flujo condicionado a conexión y recarga.
+- Potencia solicitada en kW nominales (monofásica, 230 V), con validación de los límites vivos y control dinámico activo; pausa y reanudación.
+- Programa del vehículo en lectura; estimación exclusivamente durante carga real y hacia el objetivo configurado.
+- Pulsador de garaje opcional, solo si se verifica el autoapagado físico, y memoria local del último estado confirmado visualmente.

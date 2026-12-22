@@ -3,7 +3,7 @@
 Instalar la aplicación, copiar el inventario privado `devices.json` a su carpeta `app_configs/<id>_igor_smart_home` y después iniciar. El archivo debe ser JSON válido y legible por el proceso del contenedor. El ejemplo incluido es únicamente una plantilla; no proporciona lecturas reales.
 
 La aplicación usa el token interno que Supervisor le entrega al ejecutarse. No hay que crear ni copiar tokens. El acceso es exclusivo para administradores mediante Ingress. No se expone ningún puerto.
-Los gráficos muestran datos históricos de las entidades configuradas y la meteorología proviene de la entidad weather asignada. Se permiten exclusivamente los controles de iluminación y los dos controles de cargador definidos en el código/configuración; mantener el garaje, potencia, batería y NAS en solo lectura.
+Los gráficos muestran datos históricos de las entidades configuradas y la meteorología proviene de la entidad weather asignada. Se permiten los controles de iluminación, pausa y potencia solicitada del cargador, y pulsador del garaje solo con autoapagado confirmado. La batería y NAS siguen en solo lectura.
 
 ### Sensores opcionales desde 0.3.3
 
@@ -37,3 +37,8 @@ Los paquetes de iconos y las decoraciones se guardan por tema en el navegador; e
 
 ### 0.4.0: apariencia
 En Temas elige uno de los siete temas estacionales, Tierra Media, Contemporáneo o Automático. El automático usa Navidad del 1 de diciembre al 6 de enero, San Valentín el 14 de febrero, Carnaval los cinco días hasta el martes previo a Ceniza (51–47 días antes de Pascua) y las estaciones meteorológicas del hemisferio norte el resto del año. El modo Según tema utiliza la variante clara u oscura diseñada para cada tema; también se puede forzar claro u oscuro. Iconos y estilo de diagrama se guardan por tema en el navegador. Los paisajes son ilustraciones locales, no fotografías de la vivienda real. Los motivos adicionales solo cambian el icono de cabecera. Los datos sobre el paisaje proceden de Home Assistant; no se usan datos simulados cuando faltan sensores. El resumen V2C de Inicio indica expresamente cuándo la estimación es una simulación a 7,4 kW.
+
+### Garaje y V2C (0.4.1)
+El programa del EQB se obtiene de MercedesME (sensor `selected_charge_program`) cuando está disponible. Si no se detecta, configura `vehicle.program` con su identificador exacto. No se modifica el programa del vehículo ni la topología del Trydan. La potencia solicitada se traduce a amperios en monofásica nominal a 230 V: se exige control dinámico activo y límites de intensidad mínimos/máximos legibles; la potencia real puede ser distinta. En caso de faltar las entidades, configura `ev.max_current`, `ev.min_current` y `ev.phase` con las entidades correctas. El control de inicio libera la pausa de sesión; no obliga al vehículo a cargar.
+ 
+El relé de la puerta **debe estar configurado físicamente como pulso con autoapagado** antes de activar la opción privada `"garage_control": {"pulse_mode_confirmed": true}`. El panel no simula un sensor de posición: solo recuerda la última posición confirmada visualmente en cada navegador. Después de un pulso, la posición vuelve a no confirmada. Nunca se cambia el relé a modo permanente desde el panel.

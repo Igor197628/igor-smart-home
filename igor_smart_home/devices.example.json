@@ -37,5 +37,11 @@
   "cameras": [],
   "media": [],
   "nas": [],
-  "weather": "weather.example"
+  "weather": "weather.example",
+  "garage_control": {
+    "pulse_mode_confirmed": false
+  },
+  "vehicle": {
+    "program": "sensor.example_selected_charge_program"
+  }
 }
