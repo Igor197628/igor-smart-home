@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.3
+- Ilustración de vivienda personalizada opcional en Inicio, Energía y previsualizaciones de temas.
+- Reutiliza una sola imagen PNG privada de la configuración local con acabados por tema y flujos independientes.
+- La imagen de la vivienda no forma parte del repositorio. Mantiene una imagen genérica si no se ha instalado.
+
 ## 0.4.2
 - Cámaras en directo mediante el flujo MJPEG local de Home Assistant; reconexión automática, sin abrir puertos.
 - Televisores retro de los años 70 con decoración por tema, ampliación y reconexión manual.

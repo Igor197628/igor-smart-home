@@ -46,3 +46,7 @@ El relé de la puerta **debe estar configurado físicamente como pulso con autoa
 ### Cámaras (0.4.2)
 
 La vista utiliza el flujo MJPEG de las entidades de cámara configuradas en el inventario privado. Solo funciona si Home Assistant ofrece ese flujo. La vista ampliada reutiliza los mismos fotogramas, sin abrir una segunda conexión. El estado En directo indica recepción de fotogramas, no garantiza latencia cero. Se reintenta si se pierde la señal. No modifica la grabación de Synology.
+
+### Ilustración privada de la vivienda (0.4.3)
+
+Copia una imagen PNG panorámica (16:9, hasta 16 MiB) con nombre exacto `house.png` junto a `devices.json` en la carpeta privada de configuración de la aplicación. La imagen se sirve exclusivamente por Ingress administrativo; no se incluye en el repositorio ni se sube a servicios externos en ejecución. Actualiza la página para detectarla. Inicio, Energía y las miniaturas temáticas reutilizan esa ilustración. Los estilos Técnico y Minimalista conservan su esquema simbólico. En ausencia de la imagen, sigue disponible la ilustración genérica. Los colores y adornos de tema son efectos visuales, no mediciones ni reconstrucciones arquitectónicas.

@@ -8,6 +8,13 @@ from datetime import datetime, timezone, timedelta
 import math, threading
 BASE=Path(__file__).parent
 CONFIG_FILE=Path('/config/devices.json')
+PRIVATE_HOUSE=Path('/config/house.png')
+
+def house_available():
+    try:
+        if not PRIVATE_HOUSE.is_file() or not 24 <= PRIVATE_HOUSE.stat().st_size <= 16*1024*1024: return False
+        with PRIVATE_HOUSE.open('rb') as f: return f.read(8)==b'\x89PNG\r\n\x1a\n'
+    except OSError: return False
 try:
     CFG=json.loads(CONFIG_FILE.read_text(encoding='utf-8-sig'))
 except (OSError,ValueError) as err:
@@ -196,7 +203,11 @@ class Handler(BaseHTTPRequestHandler):
         if path in static:
             ext=static[path].split('.')[-1]
             return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png'}[ext])
-        if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE})
+        if path=='/private-house.png':
+            if not house_available(): return self.js(404,{'error':'Ilustración privada no instalada'})
+            try: return self.send(200,PRIVATE_HOUSE.read_bytes(),'image/png')
+            except OSError: return self.js(404,{'error':'Ilustración privada no disponible'})
+        if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE,'private_house':house_available()})
         if path=='/api/states':
             try:
                 raw,_=upstream('states')
