@@ -1,3 +1,8 @@
+## 0.4.11
+
+- Sirve el recurso del emblema y mantiene visible Red con diagnóstico de vinculación local.
+- La comprobación no revela ni modifica credenciales.
+
 ## 0.4.10
 
 - Preserva el emblema Erebor al cambiar de tema.

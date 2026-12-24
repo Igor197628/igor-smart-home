@@ -5,20 +5,37 @@ CONFIG=Path('/config/extension.json')
 ASSETS={'/private-extension-ui.js':('/ui.js','application/javascript'),
         '/private-extension-ui.css':('/ui.css','text/css')}
 API_PREFIX='/api/private-extension/'
-def config():
+def _read_config():
     try:
         v=json.loads(CONFIG.read_text(encoding='utf-8-sig'))
+    except FileNotFoundError:
+        return None,'missing'
+    except PermissionError:
+        return None,'unreadable'
+    except OSError:
+        return None,'unreadable'
+    except (ValueError,TypeError):
+        return None,'invalid'
+    try:
         host=v['host']; token=v['token']; label=v['label']
-        if not isinstance(host,str) or not re.fullmatch(r'local-[a-z0-9-]{1,60}',host):return None
-        if not isinstance(token,str) or not re.fullmatch(r'[a-f0-9]{64}',token):return None
-        if not isinstance(label,str) or not re.fullmatch(r'[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ -]{1,24}',label):return None
-        if type(v.get('port',8098)) is not int or v.get('port',8098)!=8098:return None
-        return {'host':host,'token':token,'label':label,'port':8098}
-    except (OSError,ValueError,TypeError,KeyError):return None
+        if not isinstance(host,str) or not re.fullmatch(r'local-[a-z0-9-]{1,60}',host):return None,'invalid'
+        if not isinstance(token,str) or not re.fullmatch(r'[a-f0-9]{64}',token):return None,'invalid'
+        if not isinstance(label,str) or not re.fullmatch(r'[A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ -]{1,24}',label):return None,'invalid'
+        if type(v.get('port',8098)) is not int or v.get('port',8098)!=8098:return None,'invalid'
+        return {'host':host,'token':token,'label':label,'port':8098},'configured'
+    except (ValueError,TypeError,KeyError,AttributeError):return None,'invalid'
+def config():
+    return _read_config()[0]
 def descriptor():
     c=config()
     return {'label':c['label']} if c else None
-def forward(path,method,body=None,session=''):
+def diagnostic():
+    c,state=_read_config()
+    if not c:return {'status':state}
+    # Validate connectivity and shared key without contacting the router or sending a PIN.
+    code,_,_=forward('/private-extension-ui.js','GET',timeout=6)
+    return {'status':{200:'ready',401:'key_rejected',403:'key_rejected',404:'incompatible',502:'incompatible',503:'unreachable'}.get(code,'unreachable')}
+def forward(path,method,body=None,session='',timeout=30):
     c=config()
     if not c:return 404,b'{"error":"Extension local no configurada"}','application/json'
     if method=='GET' and path in ASSETS:
@@ -30,7 +47,7 @@ def forward(path,method,body=None,session=''):
         if not isinstance(body,bytes) or not 1<=len(body)<=4096:return 400,b'{"error":"Solicitud no valida"}','application/json'
         if not isinstance(session,str) or not re.fullmatch(r'[A-Za-z0-9_-]{0,128}',session):return 400,b'{"error":"Sesion no valida"}','application/json'
     else:return 404,b'{"error":"Ruta no permitida"}','application/json'
-    conn=http.client.HTTPConnection(c['host'],c['port'],timeout=30)
+    conn=http.client.HTTPConnection(c['host'],c['port'],timeout=timeout)
     headers={'X-Local-Extension-Key':c['token']}
     if method=='POST':headers.update({'Content-Type':'application/json','X-Extension-Session':session})
     try:

@@ -102,6 +102,8 @@ Los planos mantienen su dibujo y colores fijos, sin selector de tema. Las escena
 
 ## Extensión local opcional
 
-El panel puede cargar una extensión privada compatible desde la red interna de Home Assistant. Sin extension.json en app_config, no se muestra ninguna pestaña adicional. El archivo debe definir host interno local-*, port 8098, token hexadecimal aleatorio de 64 caracteres y label. El token no se entrega al navegador. No expongas el puerto de la extensión al host. No se incluyen implementaciones de extensiones.
+El panel puede cargar una extensión privada compatible desde la red interna de Home Assistant. Sin extension.json en app_config, Red muestra instrucciones para vincular la extensión local. El archivo debe definir host interno local-*, port 8098, token hexadecimal aleatorio de 64 caracteres y label. El token no se entrega al navegador. No expongas el puerto de la extensión al host. No se incluyen implementaciones de extensiones.
 
 En 0.4.9 la marca visible es Erebor Smart Home; el slug y los identificadores internos permanecen para conservar la configuración. Los planos siguen el tema general de la aplicación y conservan sus áreas y coordenadas.
+
+En 0.4.11 la pestaña Red permanece visible y distingue archivo ausente, ilegible o inválido, clave rechazada, servicio inaccesible y respuesta incompatible. La comprobación solo consulta el recurso de interfaz mediante el puente autenticado.

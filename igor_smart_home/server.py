@@ -240,8 +240,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
         static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png','/eqb.png':'eqb.png','/trydan.png':'trydan.png'}
-        static.update({"/"+name:name for name in ('calendar.js','planos.js','planos.css','planos-config.json','sotano.png','planta-baja.png','planta-primera.png','planos-temas.png')})
+        static.update({"/"+name:name for name in ('calendar.js','planos.js','planos.css','planos-config.json','sotano.png','planta-baja.png','planta-primera.png','planos-temas.png','erebor.webp')})
         static.update({"/theme-"+name+".webp":"theme-"+name+".webp" for name in ("spring","summer","autumn","winter","christmas","olentzero","reyes","carnival","easter","halloween","hispanidad","sanjuan","valentine","newyear","basque","middle-earth")})
+        if path=='/api/private-extension/status': return self.js(200,extension_bridge.diagnostic())
         if path in extension_bridge.ASSETS:
             status,data,mime=extension_bridge.forward(path,'GET');return self.send(status,data,mime)
         if path in static:
