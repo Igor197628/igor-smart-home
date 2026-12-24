@@ -28,3 +28,4 @@
 .floor-2 .pin-6{left:75.7%;top:64.4%}
 .floor-2 .pin-7{left:37.3%;top:82.6%}
 .floor-2 .pin-8{left:80.2%;top:43.0%}
+.p-device-symbol{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:#efe5d5;color:#684e2e;font-size:16px}.p-device-main{flex:1;min-width:0}.p-device-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.p-device-actions button{white-space:nowrap;font-size:.78rem}.p-device-main details{margin-top:5px;font-size:.78rem;color:#75634f}.p-device-main summary{cursor:pointer}.p-detail{display:flex;gap:7px;justify-content:space-between;padding:4px 0;overflow-wrap:anywhere}.p-detail b{font-weight:600;color:#382d22}.p-pin small{white-space:normal}
