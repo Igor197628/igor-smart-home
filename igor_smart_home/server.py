@@ -342,5 +342,5 @@ class Handler(BaseHTTPRequestHandler):
             return self.js(200,{'ok':True})
         except Exception as e: return self.error(e)
 if __name__=='__main__':
-    print('Igor Smart Home: servidor Ingress en puerto 8099',flush=True)
+    print('Erebor Smart Home: servidor Ingress en puerto 8099',flush=True)
     ThreadingHTTPServer(('0.0.0.0',8099),Handler).serve_forever()

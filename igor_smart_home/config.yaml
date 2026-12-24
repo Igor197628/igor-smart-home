@@ -1,4 +1,4 @@
-name: Igor Smart Home
+name: Erebor Smart Home
 description: Panel local de energía, iluminación y seguridad para Home Assistant.
 version: "0.4.9"
 slug: igor_smart_home
@@ -10,8 +10,8 @@ startup: application
 boot: auto
 ingress: true
 ingress_port: 8099
-panel_icon: mdi:home-lightning-bolt
-panel_title: Igor Smart Home
+panel_icon: mdi:dragon
+panel_title: Erebor Smart Home
 panel_admin: true
 homeassistant_api: true
 map:
