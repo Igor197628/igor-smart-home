@@ -1,0 +1,173 @@
+[
+  {
+    "name": "Sótano",
+    "id": "sotano",
+    "ratio": "550/724",
+    "image": "sotano.png",
+    "rooms": [
+      {
+        "name": "Txoko",
+        "x": 29.1,
+        "y": 34.5
+      },
+      {
+        "name": "Caldera y Datacenter",
+        "x": 64.5,
+        "y": 18.0,
+        "aliases": [
+          "Sala de caldera",
+          "Sala caldera"
+        ]
+      },
+      {
+        "name": "Cocina del Txoko",
+        "x": 64.5,
+        "y": 30.4,
+        "aliases": [
+          "Lavandería"
+        ]
+      },
+      {
+        "name": "Gimnasio",
+        "x": 64.5,
+        "y": 53.2
+      },
+      {
+        "name": "Garaje",
+        "x": 41.8,
+        "y": 84.9
+      },
+      {
+        "name": "Entrada y sistema fotovoltaico",
+        "x": 79.1,
+        "y": 78.0,
+        "aliases": [
+          "Trastero",
+          "Entrada sistema fotovoltaico"
+        ]
+      },
+      {
+        "name": "Escaleras",
+        "x": 83.3,
+        "y": 50.4
+      }
+    ]
+  },
+  {
+    "name": "Planta baja",
+    "id": "planta-baja",
+    "ratio": "930/724",
+    "image": "planta-baja.png",
+    "rooms": [
+      {
+        "name": "Salón",
+        "x": 23.1,
+        "y": 50.4
+      },
+      {
+        "name": "Zona de juegos",
+        "x": 16.1,
+        "y": 26.2,
+        "aliases": [
+          "Área de juegos",
+          "Juegos Anne"
+        ]
+      },
+      {
+        "name": "Cocina",
+        "x": 43.0,
+        "y": 20.0
+      },
+      {
+        "name": "Baño 2",
+        "x": 45.7,
+        "y": 46.3
+      },
+      {
+        "name": "Escaleras",
+        "x": 55.8,
+        "y": 53.9
+      },
+      {
+        "name": "Terraza principal",
+        "x": 30.6,
+        "y": 82.9
+      },
+      {
+        "name": "Jardín",
+        "x": 76.9,
+        "y": 47.0
+      }
+    ]
+  },
+  {
+    "name": "Planta primera",
+    "id": "planta-primera",
+    "ratio": "662/724",
+    "image": "planta-primera.png",
+    "rooms": [
+      {
+        "name": "Principal",
+        "x": 30.5,
+        "y": 28.6,
+        "aliases": [
+          "Dormitorio principal",
+          "Dormitorio Ppal",
+          "Pricipal"
+        ]
+      },
+      {
+        "name": "Baño principal",
+        "x": 55.7,
+        "y": 23.8,
+        "aliases": [
+          "Baño dormitorio principal"
+        ]
+      },
+      {
+        "name": "Baño 1",
+        "x": 77.0,
+        "y": 23.9
+      },
+      {
+        "name": "Distribuidor",
+        "x": 52.9,
+        "y": 44.2
+      },
+      {
+        "name": "Despacho",
+        "x": 27.2,
+        "y": 63.5,
+        "aliases": [
+          "Dormitorio 3"
+        ]
+      },
+      {
+        "name": "Dormitorio Anne",
+        "x": 49.8,
+        "y": 63.7,
+        "aliases": [
+          "Dormitorio 2"
+        ]
+      },
+      {
+        "name": "Invitados",
+        "x": 75.7,
+        "y": 64.4,
+        "aliases": [
+          "Dormitorio 1"
+        ]
+      },
+      {
+        "name": "Balcón",
+        "x": 37.3,
+        "y": 82.6
+      },
+      {
+        "name": "Escaleras",
+        "x": 80.2,
+        "y": 43.0
+      }
+    ]
+  }
+]
