@@ -7,6 +7,7 @@ from urllib.parse import urlsplit, parse_qs, urlencode
 from datetime import datetime, timezone, timedelta
 import math, threading
 import planos
+import extension_bridge
 BASE=Path(__file__).parent
 CONFIG_FILE=Path('/config/devices.json')
 PRIVATE_HOUSE=Path('/config/house.png')
@@ -241,13 +242,15 @@ class Handler(BaseHTTPRequestHandler):
         static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png','/eqb.png':'eqb.png','/trydan.png':'trydan.png'}
         static.update({"/"+name:name for name in ('calendar.js','planos.js','planos.css','planos-config.json','sotano.png','planta-baja.png','planta-primera.png','planos-temas.png')})
         static.update({"/theme-"+name+".webp":"theme-"+name+".webp" for name in ("spring","summer","autumn","winter","christmas","olentzero","reyes","carnival","easter","halloween","hispanidad","sanjuan","valentine","newyear","basque","middle-earth")})
+        if path in extension_bridge.ASSETS:
+            status,data,mime=extension_bridge.forward(path,'GET');return self.send(status,data,mime)
         if path in static:
             ext=static[path].split('.')[-1]
             return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png','webp':'image/webp','json':'application/json'}[ext])
         if path=='/private-house.png':
             try: return self.send(200,house_source().read_bytes(),'image/png')
             except OSError: return self.js(404,{'error':'Ilustración privada no disponible'})
-        if path=='/api/config': return self.js(200,{'devices':planos.display_config(CFG),'nonce':NONCE,'private_house':house_source().is_file(),'house_custom':house_source()==PRIVATE_HOUSE})
+        if path=='/api/config': return self.js(200,{'devices':planos.display_config(CFG),'nonce':NONCE,'private_house':house_source().is_file(),'house_custom':house_source()==PRIVATE_HOUSE,'private_extension':extension_bridge.descriptor()})
         if path=='/api/planos':
             try:
                 raw,_=upstream('states')
@@ -301,6 +304,14 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
+        if path.startswith(extension_bridge.API_PREFIX):
+            if not secrets.compare_digest(self.headers.get('X-Panel-Nonce',''),NONCE):return self.js(403,{'error':'Sesión del panel no válida'})
+            try:
+                n=int(self.headers.get('Content-Length','0'))
+                if not 0<n<=4096:return self.js(400,{'error':'Solicitud no válida'})
+                status,data,mime=extension_bridge.forward(path,'POST',self.rfile.read(n),self.headers.get('X-Extension-Session',''))
+                return self.send(status,data,mime)
+            except (TypeError,ValueError):return self.js(400,{'error':'Solicitud no válida'})
         if path not in ('/api/control','/api/planos/provision'): return self.js(404,{'error':'Ruta no encontrada'})
         if not secrets.compare_digest(self.headers.get('X-Panel-Nonce',''),NONCE): return self.js(403,{'error':'Sesión del panel no válida'})
         if path=='/api/planos/provision':
@@ -331,5 +342,5 @@ class Handler(BaseHTTPRequestHandler):
             return self.js(200,{'ok':True})
         except Exception as e: return self.error(e)
 if __name__=='__main__':
-    print('Igor Smart Home: servidor Ingress en puerto 8099',flush=True)
+    print('Erebor Smart Home: servidor Ingress en puerto 8099',flush=True)
     ThreadingHTTPServer(('0.0.0.0',8099),Handler).serve_forever()

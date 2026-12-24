@@ -99,3 +99,9 @@ Las fiestas prevalecen sobre la estación. Pruebas: `node TEST_CALENDAR.js`.
 ## Inicio y Planos (0.4.8)
 
 Los planos mantienen su dibujo y colores fijos, sin selector de tema. Las escenas estacionales siguen disponibles en Inicio, Energía y Temas. Inicio dedica el ancho disponible a la vivienda, seguido del resumen del vehículo y los accesos rápidos. Para el garaje, marcar cerrada es confirmación visual, no habilita el pulsador; el modo impulso y autoapagado real del relé deben verificarse antes de activar la opción privada indicada.
+
+## Extensión local opcional
+
+El panel puede cargar una extensión privada compatible desde la red interna de Home Assistant. Sin extension.json en app_config, no se muestra ninguna pestaña adicional. El archivo debe definir host interno local-*, port 8098, token hexadecimal aleatorio de 64 caracteres y label. El token no se entrega al navegador. No expongas el puerto de la extensión al host. No se incluyen implementaciones de extensiones.
+
+En 0.4.9 la marca visible es Erebor Smart Home; el slug y los identificadores internos permanecen para conservar la configuración. Los planos siguen el tema general de la aplicación y conservan sus áreas y coordenadas.

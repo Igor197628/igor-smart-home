@@ -1,3 +1,9 @@
+## 0.4.9
+
+- Soporte opcional para una extensión local independiente, conectada mediante un puente autenticado.
+- Nueva identidad visual Erebor Smart Home y emblema del dragón.
+- Planos con decoración temática sincronizada con el calendario global, sin alterar posiciones de las estancias.
+
 # Cambios
 
 ## 0.4.8
