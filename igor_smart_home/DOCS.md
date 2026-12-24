@@ -95,3 +95,7 @@ Seleccionar **Automático** aplica el calendario de Europe/Madrid y revisa el ca
 | Contemporáneo, Euskal Jaia, Tierra Media | selección manual |
 
 Las fiestas prevalecen sobre la estación. Pruebas: `node TEST_CALENDAR.js`.
+
+## Inicio y Planos (0.4.8)
+
+Los planos mantienen su dibujo y colores fijos, sin selector de tema. Las escenas estacionales siguen disponibles en Inicio, Energía y Temas. Inicio dedica el ancho disponible a la vivienda, seguido del resumen del vehículo y los accesos rápidos. Para el garaje, marcar cerrada es confirmación visual, no habilita el pulsador; el modo impulso y autoapagado real del relé deben verificarse antes de activar la opción privada indicada.
