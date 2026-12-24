@@ -1,0 +1,140 @@
+[
+  {
+    "nombre": "Txoko",
+    "planta": "Sótano",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Caldera y Datacenter",
+    "planta": "Sótano",
+    "nombres_anteriores": [
+      "Sala de caldera",
+      "Sala caldera"
+    ]
+  },
+  {
+    "nombre": "Cocina del Txoko",
+    "planta": "Sótano",
+    "nombres_anteriores": [
+      "Lavandería"
+    ]
+  },
+  {
+    "nombre": "Gimnasio",
+    "planta": "Sótano",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Garaje",
+    "planta": "Sótano",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Entrada y sistema fotovoltaico",
+    "planta": "Sótano",
+    "nombres_anteriores": [
+      "Trastero",
+      "Entrada sistema fotovoltaico"
+    ]
+  },
+  {
+    "nombre": "Escaleras",
+    "planta": "Común",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Salón",
+    "planta": "Planta baja",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Zona de juegos",
+    "planta": "Planta baja",
+    "nombres_anteriores": [
+      "Área de juegos",
+      "Juegos Anne"
+    ]
+  },
+  {
+    "nombre": "Cocina",
+    "planta": "Planta baja",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Baño 2",
+    "planta": "Planta baja",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Terraza principal",
+    "planta": "Planta baja",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Jardín",
+    "planta": "Planta baja",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Principal",
+    "planta": "Planta primera",
+    "nombres_anteriores": [
+      "Dormitorio principal",
+      "Dormitorio Ppal",
+      "Pricipal"
+    ]
+  },
+  {
+    "nombre": "Baño principal",
+    "planta": "Planta primera",
+    "nombres_anteriores": [
+      "Baño dormitorio principal"
+    ]
+  },
+  {
+    "nombre": "Baño 1",
+    "planta": "Planta primera",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Distribuidor",
+    "planta": "Planta primera",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Despacho",
+    "planta": "Planta primera",
+    "nombres_anteriores": [
+      "Dormitorio 3"
+    ]
+  },
+  {
+    "nombre": "Dormitorio Anne",
+    "planta": "Planta primera",
+    "nombres_anteriores": [
+      "Dormitorio 2"
+    ]
+  },
+  {
+    "nombre": "Invitados",
+    "planta": "Planta primera",
+    "nombres_anteriores": [
+      "Dormitorio 1"
+    ]
+  },
+  {
+    "nombre": "Balcón",
+    "planta": "Planta primera",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Porche",
+    "planta": "Exterior",
+    "nombres_anteriores": []
+  },
+  {
+    "nombre": "Terraza barbacoa",
+    "planta": "Exterior",
+    "nombres_anteriores": []
+  }
+]
