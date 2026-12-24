@@ -289,3 +289,7 @@ button,[data-theme="middle-earth"] button{background:var(--button);border-color:
 [data-page="planos"] .planos-shell{isolation:isolate;color-scheme:light}
 [data-page="planos"] .planos-shell button:not(:disabled):hover{background:#eee3d1}
 [data-page="planos"] .planos-shell button[aria-pressed=true]:hover{background:#805833}
+
+/* User supplied dragon; display the emblem only, preserving original image. */
+.brand .mark.erebor-mark{background-image:url(erebor.webp);background-size:301.57% 232.46%;background-position:49.35% 21.49%;background-repeat:no-repeat;background-color:#c5e1df;border-radius:12px;box-shadow:none}
+.brand>div:last-child{font-size:12px;letter-spacing:.65px}.brand>div:last-child span{display:block;font-size:7px;letter-spacing:1.2px}
