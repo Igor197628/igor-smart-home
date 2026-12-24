@@ -89,3 +89,67 @@ def provision(call, apply=False):
             warnings.append('Área en otra planta, se conserva: '+name)
         if apply and updates:call('config/area_registry/update',area_id=a['area_id'],**updates)
     return {'changes':changes,'warnings':warnings}
+
+# These migration rules use display labels and room names only; concrete entity IDs
+# remain in the private configuration. New/unknown entities use the HA area registry.
+LEGACY_AREAS={'exterior':'Terraza principal','salon':'Salón','despacho':'Despacho','cocina':'Cocina','habitacion':'Principal','txoko':'Txoko','servicio abajo':'Baño 2','garaje':'Garaje'}
+def configured_area(cfg,d,kind):
+    valid={a["nombre"] for a in AREAS};overrides=cfg.get("planos_areas",{})
+    if overrides.get(d['id']) in valid:return overrides[d['id']]
+    n=norm(d.get('name','')); eid=d['id']; old=norm(d.get('room',''))
+    if kind=='switch' and n=='barbacoa':return 'Jardín'
+    if kind=='switch' and n in ('guirnaldas','terraza 2'):return 'Terraza principal'
+    if kind=='camera' and n=='terraza':return 'Terraza principal'
+    if kind=='media' and n=='habitacion' and eid.endswith('_2'):return 'Despacho'
+    if kind=='media' and n=='tv del salon' and eid.endswith('_3'):return 'Txoko'
+    exact=next((x for x in valid if norm(x)==old),None)
+    return exact or LEGACY_AREAS.get(old)
+
+def display_config(cfg):
+    out=dict(cfg)
+    for key,kind in [("lights","switch"),("cameras","camera"),("media","media")]:
+        out[key]=[dict(d,room=configured_area(cfg,d,kind) or d.get("room","Sin asignar")) for d in cfg.get(key,[])]
+    return out
+
+def configured_rooms(cfg,states,allowed,rooms=None):
+    """Merge private configured devices and registry entities without duplicating them.
+    Explicit private overrides win; legacy labels migrate once at presentation level."""
+    byid={s['entity_id']:s for s in states}
+    out=rooms if rooms is not None else {a['nombre']:{'status':'sin_registro','entities':[]} for a in AREAS}
+    valid=set(out)
+    overrides=cfg.get('planos_areas',{})
+    known=set()
+    def entry(eid,name,area,kind='sensor',details=None,nav=None):
+        if not isinstance(eid,str) or not eid or area not in valid:return
+        known.add(eid)
+        for r in out.values():r['entities']=[x for x in r['entities'] if x['id']!=eid]
+        s=byid.get(eid,{})
+        row=dict(id=eid,name=name,state=s.get('state','unavailable'),unit=s.get('attributes',{}).get('unit_of_measurement',''),control=eid in allowed and s.get('state') in ('on','off'),kind=kind)
+        if details:row['details']=details
+        if nav:row['nav']=nav
+        out[area]['entities'].append(row)
+    for key,kind in [('lights','switch'),('cameras','camera'),('media','media')]:
+        for d in cfg.get(key,[]):
+            entry(d['id'],d.get('name',d['id']),configured_area(cfg,d,kind),kind)
+    def group(name,area,fields,nav=None,kind='equipment'):
+        ids=[(label,eid) for label,eid in fields if isinstance(eid,str) and eid]
+        if not ids:return
+        # The group owns its member rows to avoid showing duplicate sensors in other areas.
+        details=[]
+        for label,eid in ids:
+            known.add(eid)
+            for r in out.values():r['entities']=[x for x in r['entities'] if x['id']!=eid]
+            s=byid.get(eid,{})
+            details.append({'name':label,'state':s.get('state','unavailable'),'unit':s.get('attributes',{}).get('unit_of_measurement','')})
+        entry(ids[0][1],name,area,kind,details,nav)
+    ev=cfg.get('ev',{}); en=cfg.get('energy',{})
+    entry(cfg.get('garage'),'Puerta del garaje','Garaje','garage',nav='garage')
+    def fields(d,labels):return [(name,d.get(key)) for key,name in labels]
+    group('V2C Trydan','Garaje',fields(ev,[('power','Potencia de carga'),('energy','Energía de sesión'),('time','Tiempo'),('connected','Vehículo conectado'),('charging','Cargando'),('current','Intensidad'),('dynamic','Control dinámico'),('pause','Pausa'),('led','LED')]),'garage')
+    solar='Entrada y sistema fotovoltaico'
+    group('Huawei EMMA',solar,fields(en,[('pv','Potencia FV'),('load','Consumo'),('grid','Red'),('pv_day','Producción hoy'),('load_day','Consumo hoy'),('grid_in','Importación hoy'),('grid_out','Exportación hoy'),('grid_export_power','Potencia exportada')]),'energy')
+    group('Inversor Huawei',solar,fields(en,[('inverter','Estado'),('alarm','Alarmas')]),'energy')
+    group('Baterías Huawei LUNA',solar,fields(en,[('soc','Capacidad'),('battery','Potencia'),('bat_in','Carga diaria'),('bat_out','Descarga diaria')]),'energy')
+    group('NAS Synology','Caldera y Datacenter',[(x.get('name',x['id']),x['id']) for x in cfg.get('nas',[])],'settings')
+    for r in out.values():r['entities'].sort(key=lambda x:x['name'].casefold())
+    return out
