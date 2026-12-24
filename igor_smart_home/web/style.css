@@ -200,3 +200,75 @@ button,[data-theme="middle-earth"] button{background:var(--button);border-color:
 @media(max-width:550px){.photo-flow.private-house .house-tag text{font-size:14px}.photo-flow.private-house .house-ornament{width:24px;height:24px}}
 .private-house .house-charge-cable{fill:none;stroke:#151b20;stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 1px 1px #fff9)}
 .session-feedback{padding:10px 12px;border:1px solid var(--border);border-radius:8px;background:var(--button);font-size:13px;margin:10px 0;line-height:1.4}
+
+/* 0.4.7 · Independent locally bundled watercolor scenes, no tint or filter. */
+.scene-spring{--scene-art:url("theme-spring.webp")}
+.scene-summer{--scene-art:url("theme-summer.webp")}
+.scene-autumn{--scene-art:url("theme-autumn.webp")}
+.scene-winter{--scene-art:url("theme-winter.webp")}
+.scene-christmas{--scene-art:url("theme-christmas.webp")}
+.scene-olentzero{--scene-art:url("theme-olentzero.webp")}
+.scene-reyes{--scene-art:url("theme-reyes.webp")}
+.scene-newyear{--scene-art:url("theme-newyear.webp")}
+.scene-carnival{--scene-art:url("theme-carnival.webp")}
+.scene-easter{--scene-art:url("theme-easter.webp")}
+.scene-halloween{--scene-art:url("theme-halloween.webp")}
+.scene-hispanidad{--scene-art:url("theme-hispanidad.webp")}
+.scene-sanjuan{--scene-art:url("theme-sanjuan.webp")}
+.scene-valentine{--scene-art:url("theme-valentine.webp")}
+.scene-basque{--scene-art:url("theme-basque.webp")}
+.scene-middle-earth{--scene-art:url("theme-middle-earth.webp")}
+.scene-default{--scene-art:url("private-house.png")}
+.scene-photo.private-house:not(.custom-house)::before{background-image:var(--scene-art,url("private-house.png"));background-size:100% 100%;background-position:center;filter:none}
+.scene-photo.private-house::after{background:none}
+.scene-photo.custom-house::before{filter:none}
+.scene-photo:not(.private-house){background-image:var(--scene-art,url("seasons.png"));background-size:100% 100%;background-position:center}
+.theme-grid .theme-preview{aspect-ratio:16/9}
+.decor-symbol{display:inline-grid;place-items:center;font-size:23px}
+
+:root[data-theme="olentzero"]{--bg:#101d35;--panel:#1b2c4b;--border:#415b7b;--text:#f2f7ff;--muted:#a9bfde;--green:#a4e5e2;--accent:#a7d6ff;--navbg:#152641;--button:#2c4363;--active:#42699c;--active-text:white;--light-bg:#e9f2fb;--light-panel:#fbfdff;--light-text:#173656;--light-muted:#4f6884;--light-border:#bbd1e4;--light-accent:#286597;--light-button:#dcebf7;--light-nav:#dbe9f5;--light-active:#38608a}
+
+:root[data-theme="olentzero"] .retro-room{--tv-wood:#677c87;--tv-edge:#344a57;--tv-trim:#dce7eb;--tv-wall:#354d61;--tv-wall2:#1b2c3b}
+
+:root[data-theme="reyes"]{--bg:#101d35;--panel:#1b2c4b;--border:#415b7b;--text:#f2f7ff;--muted:#a9bfde;--green:#a4e5e2;--accent:#a7d6ff;--navbg:#152641;--button:#2c4363;--active:#42699c;--active-text:white;--light-bg:#e9f2fb;--light-panel:#fbfdff;--light-text:#173656;--light-muted:#4f6884;--light-border:#bbd1e4;--light-accent:#286597;--light-button:#dcebf7;--light-nav:#dbe9f5;--light-active:#38608a}
+
+:root[data-theme="reyes"] .retro-room{--tv-wood:#677c87;--tv-edge:#344a57;--tv-trim:#dce7eb;--tv-wall:#354d61;--tv-wall2:#1b2c3b}
+
+:root[data-theme="newyear"]{--bg:#101d35;--panel:#1b2c4b;--border:#415b7b;--text:#f2f7ff;--muted:#a9bfde;--green:#a4e5e2;--accent:#a7d6ff;--navbg:#152641;--button:#2c4363;--active:#42699c;--active-text:white;--light-bg:#e9f2fb;--light-panel:#fbfdff;--light-text:#173656;--light-muted:#4f6884;--light-border:#bbd1e4;--light-accent:#286597;--light-button:#dcebf7;--light-nav:#dbe9f5;--light-active:#38608a}
+
+:root[data-theme="newyear"] .retro-room{--tv-wood:#677c87;--tv-edge:#344a57;--tv-trim:#dce7eb;--tv-wall:#354d61;--tv-wall2:#1b2c3b}
+
+:root[data-theme="easter"]{--bg:#172b24;--panel:#273d32;--border:#486251;--text:#f0f7e9;--muted:#b0c9b3;--green:#b7d895;--accent:#c2db9e;--navbg:#1e342a;--button:#314938;--active:#547a48;--active-text:white;--light-bg:#edf0e3;--light-panel:#fbfcf4;--light-text:#263c2c;--light-muted:#53694f;--light-border:#ccd7bd;--light-accent:#4b733d;--light-button:#e0e9d8;--light-nav:#e2ead7;--light-active:#45673f}
+
+:root[data-theme="easter"] .retro-room{--tv-wood:#b1815a;--tv-edge:#694a35;--tv-trim:#f6e1bf;--tv-wall:#55735e;--tv-wall2:#314b3b}
+
+:root[data-theme="halloween"]{--bg:#30221d;--panel:#443029;--border:#795444;--text:#fff4e8;--muted:#d6bbaa;--green:#a6d0a6;--accent:#efac71;--navbg:#4b291f;--button:#634434;--active:#a35b36;--active-text:white;--light-bg:#f7ecdf;--light-panel:#fff8ee;--light-text:#653b29;--light-muted:#79594a;--light-border:#e1c4a8;--light-accent:#a4512e;--light-button:#f2dfcb;--light-nav:#ead5bd;--light-active:#9b4b28}
+
+:root[data-theme="halloween"] .retro-room{--tv-wood:#965d3c;--tv-edge:#4d2e27;--tv-trim:#efc28b;--tv-wall:#684932;--tv-wall2:#372b28}
+
+:root[data-theme="hispanidad"]{--bg:#30221d;--panel:#443029;--border:#795444;--text:#fff4e8;--muted:#d6bbaa;--green:#a6d0a6;--accent:#efac71;--navbg:#4b291f;--button:#634434;--active:#a35b36;--active-text:white;--light-bg:#f7ecdf;--light-panel:#fff8ee;--light-text:#653b29;--light-muted:#79594a;--light-border:#e1c4a8;--light-accent:#a4512e;--light-button:#f2dfcb;--light-nav:#ead5bd;--light-active:#9b4b28}
+
+:root[data-theme="hispanidad"] .retro-room{--tv-wood:#965d3c;--tv-edge:#4d2e27;--tv-trim:#efc28b;--tv-wall:#684932;--tv-wall2:#372b28}
+
+:root[data-theme="sanjuan"]{--bg:#0e293a;--panel:#163c50;--border:#3a6880;--text:#eafaff;--muted:#b0d7e4;--green:#7fe2da;--accent:#50dce1;--navbg:#07506a;--button:#22546a;--active:#176f8b;--active-text:white;--light-bg:#e6f4f6;--light-panel:#f6fcfb;--light-text:#123e50;--light-muted:#496c77;--light-border:#badde3;--light-accent:#087e91;--light-button:#d3edf0;--light-nav:#cbe9ee;--light-active:#08728b}
+
+:root[data-theme="sanjuan"] .retro-room{--tv-wood:#b7834e;--tv-edge:#735037;--tv-trim:#f5dbad;--tv-wall:#35677a;--tv-wall2:#28434c}
+
+:root[data-theme="basque"]{--bg:#172b24;--panel:#273d32;--border:#486251;--text:#f0f7e9;--muted:#b0c9b3;--green:#b7d895;--accent:#c2db9e;--navbg:#1e342a;--button:#314938;--active:#547a48;--active-text:white;--light-bg:#edf0e3;--light-panel:#fbfcf4;--light-text:#263c2c;--light-muted:#53694f;--light-border:#ccd7bd;--light-accent:#4b733d;--light-button:#e0e9d8;--light-nav:#e2ead7;--light-active:#45673f}
+
+:root[data-theme="basque"] .retro-room{--tv-wood:#b1815a;--tv-edge:#694a35;--tv-trim:#f6e1bf;--tv-wall:#55735e;--tv-wall2:#314b3b}
+
+:root[data-theme="halloween"]{--bg:#181321;--panel:#292132;--border:#5c405e;--accent:#ffa14e;--navbg:#231933;--button:#3f2a4b;--active:#9b4c23}
+:root[data-theme="hispanidad"]{--accent:#e0ac35;--active:#a83139;--light-active:#a83139}
+:root[data-theme="reyes"]{--accent:#f1ce7b;--active:#6958a5}
+:root[data-theme="newyear"]{--accent:#f8d57b}
+:root[data-theme="olentzero"]{--accent:#c7e2df;--active:#41714f}
+:root[data-theme="easter"]{--accent:#dcb4e9;--active:#735591}
+.theme-grid .theme-preview.private-house:not(.custom-house):not(.scene-default),
+.photo-flow.private-house:not(.custom-house):not(.scene-default){aspect-ratio:832/309}
+.theme-grid .theme-preview.private-house.scene-default,.theme-grid .theme-preview.custom-house{aspect-ratio:16/9}
+
+:root[data-theme][data-mode="light"]{color-scheme:light;--bg:var(--light-bg);--panel:var(--light-panel);--text:var(--light-text);--muted:var(--light-muted);--border:var(--light-border);--accent:var(--light-accent);--green:var(--light-accent);--solar:#925b00;--blue:#146fa2;--button:var(--light-button);--navbg:var(--light-nav);--active:var(--light-active);--active-text:white;--shadow:0 8px 26px #32473812}
+
+.theme-grid .theme-preview.private-house.scene-default{aspect-ratio:832/309}
+.theme-grid .theme-preview.private-house.scene-default::before{background-size:cover;background-position:center 55%}

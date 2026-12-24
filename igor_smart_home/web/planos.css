@@ -29,3 +29,16 @@
 .floor-2 .pin-7{left:37.3%;top:82.6%}
 .floor-2 .pin-8{left:80.2%;top:43.0%}
 .p-device-symbol{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:#efe5d5;color:#684e2e;font-size:16px}.p-device-main{flex:1;min-width:0}.p-device-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.p-device-actions button{white-space:nowrap;font-size:.78rem}.p-device-main details{margin-top:5px;font-size:.78rem;color:#75634f}.p-device-main summary{cursor:pointer}.p-detail{display:flex;gap:7px;justify-content:space-between;padding:4px 0;overflow-wrap:anywhere}.p-detail b{font-weight:600;color:#382d22}.p-pin small{white-space:normal}
+
+/* The validated floor-plan and pin percentages are never changed by a theme.
+   The same scene as Inicio adds context around it. */
+.planos-shell{--p:var(--active);background:var(--panel);color:var(--text);border-color:var(--border)}
+.planos-top h2,.planos-side h3{color:var(--text)}
+.planos-top p,.p-status,.p-note,.p-entity small{color:var(--muted)}
+.planos-side{background:var(--panel);border-color:var(--border)}
+.planos-shell button,.planos-top select{background:var(--button);color:var(--text);border-color:var(--border)}
+.planos-frame{background:var(--panel);border-color:var(--border);padding:10px;overflow:hidden}
+.planos-frame::before{display:block;content:"";aspect-ratio:16/5;margin:0 0 10px;border-radius:8px;background-image:var(--scene-art,url("private-house.png"));background-size:cover;background-position:center 55%}
+.planos-shell .planos-art img{filter:none}
+.planos-shell .p-pin{background:#fffaf1ed;color:#382d22}
+.planos-shell .p-pin[aria-pressed=true]{background:var(--active);color:var(--active-text)}
