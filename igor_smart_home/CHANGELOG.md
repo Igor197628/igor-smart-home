@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.7
+- Escenas acuareladas independientes de la vivienda para estaciones y fiestas, sin filtros de color.
+- Calendario único de Europe/Madrid para Inicio, Energía, Temas y Planos, con fechas variables de Carnaval y Semana Santa.
+- Planos conservan su geometría y los controles; el tema se sincroniza y contextualiza con la nueva escena.
+
 ## 0.4.6
 - Domótica integrada en Planos: migración local de la distribución validada; incluye el inventario existente aunque no responda el registro de áreas. Nuevas entidades por área de HA.
 - Lecturas agrupadas de V2C, fotovoltaica y NAS. Accesos a cámaras y controles existentes sin ampliar permisos.
