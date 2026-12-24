@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.8
+- Planos V6 fijos, neutros y sin selector ni decoración de temporada. Conserva los controles.
+- Inicio: escena panorámica a todo el ancho, seguida del resumen del vehículo. Accesos a habitaciones y favoritos debajo.
+- Garaje: explicación del requisito de autoapagado; sin modificar las protecciones del pulsador ni inferir la posición de la puerta.
+
 ## 0.4.7
 - Escenas acuareladas independientes de la vivienda para estaciones y fiestas, sin filtros de color.
 - Calendario único de Europe/Madrid para Inicio, Energía, Temas y Planos, con fechas variables de Carnaval y Semana Santa.
