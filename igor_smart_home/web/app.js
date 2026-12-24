@@ -105,7 +105,7 @@ function applyTheme(){
  graphic=graphicOptions.some(t=>t[0]===graphicPrefs[effective])?graphicPrefs[effective]:'animated';
  document.documentElement.dataset.theme=effective;document.documentElement.dataset.icons=iconPack;document.documentElement.dataset.decor=activeDecoration();
  document.documentElement.dataset.graphic=graphic;document.documentElement.dataset.mode=mode==='auto'?(['spring','summer','valentine','easter','hispanidad','basque'].includes(effective)?'light':'dark'):mode;
- const mark=$('.mark');if(mark)mark.innerHTML=icon('home');const refresh=$('#refresh');if(refresh)refresh.innerHTML=icon('refresh');const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration()==='none'?'':decorArt(activeDecoration())
+ const mark=$('.mark');if(mark&&!mark.classList.contains('erebor-mark'))mark.innerHTML=icon('home');const refresh=$('#refresh');if(refresh)refresh.innerHTML=icon('refresh');const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration()==='none'?'':decorArt(activeDecoration())
 }
 function themeName(id){return themeOptions.find(t=>t[0]===id)?.[1]||id}
 function sceneClass(t){return t==='auto'?calendarTheme():t==='default'?(privateHouse?'default':'spring'):t}
