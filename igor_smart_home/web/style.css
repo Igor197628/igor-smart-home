@@ -272,3 +272,20 @@ button,[data-theme="middle-earth"] button{background:var(--button);border-color:
 
 .theme-grid .theme-preview.private-house.scene-default{aspect-ratio:832/309}
 .theme-grid .theme-preview.private-house.scene-default::before{background-size:cover;background-position:center 55%}
+
+/* 0.4.8: a full-width house directly before the vehicle charge summary. */
+[data-page="home"] .home-top{display:block;margin-bottom:12px}
+[data-page="home"] .home-top .energy-map{width:100%;margin:0;box-sizing:border-box}
+[data-page="home"] .home-top .photo-flow{max-height:none}
+[data-page="home"] .home-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px;align-items:start}
+[data-page="home"] .home-shortcuts .quick-rooms,[data-page="home"] .home-favorites{grid-column:auto;grid-row:auto;min-width:0}
+[data-page="home"] .home-favorites .section{margin:0 0 8px;padding:0}
+[data-page="home"] .home-favorites .compact-list{margin:0;grid-column:auto;grid-row:auto}
+[data-page="home"] .home-favorites .compact-item:nth-child(n){display:flex}
+@media(max-width:600px){[data-page="home"] .home-shortcuts{grid-template-columns:1fr;gap:12px}}
+/* The plans page has a neutral shell, without festive colors or ornaments. */
+:root[data-page="planos"][data-theme]{--bg:#edf0ee;--panel:#faf9f5;--border:#c8ccc5;--text:#2e3633;--muted:#586762;--green:#417a68;--accent:#43796a;--navbg:#e1e8e4;--button:#e7ece8;--active:#43796a;--active-text:#fff;--solar:#9b6b28;--blue:#466c96;color-scheme:light}
+[data-page="planos"] #header-ornament{display:none}
+[data-page="planos"] .planos-shell{isolation:isolate;color-scheme:light}
+[data-page="planos"] .planos-shell button:not(:disabled):hover{background:#eee3d1}
+[data-page="planos"] .planos-shell button[aria-pressed=true]:hover{background:#805833}

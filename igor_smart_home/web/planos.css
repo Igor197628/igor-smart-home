@@ -1,8 +1,7 @@
 .planos-shell{background:#f8f2e7;color:#382d22;border:1px solid #d5c7b2;border-radius:20px;padding:clamp(10px,2vw,24px);--p:#805833}
-.planos-shell[data-p-theme=christmas],.planos-shell[data-p-theme=olentzero]{--p:#476548}.planos-shell[data-p-theme=halloween]{--p:#ad5028}.planos-shell[data-p-theme=winter]{--p:#49738e}.planos-shell[data-p-theme=carnival]{--p:#795199}
-.planos-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.planos-top h2{margin:0;color:#382d22}.planos-top p,.p-status,.p-note{font-size:.83rem;color:#75634f;margin:6px 0}.planos-top select{background:#fffaf0;color:#382d22;padding:8px;border:1px solid #c5b29a;border-radius:8px}
+.planos-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.planos-top h2{margin:0;color:#382d22}.planos-top p,.p-status,.p-note{font-size:.83rem;color:#75634f;margin:6px 0}
 .planos-tabs,.planos-roomlist,.p-tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.planos-shell button{border:1px solid #c7b39a;background:#fffaf0;color:#382d22;border-radius:9px;padding:7px 10px;cursor:pointer}.planos-shell button[aria-pressed=true],.planos-shell button.selected{background:var(--p);color:#fff;border-color:var(--p)}.planos-shell button:disabled{opacity:.5;cursor:default}
-.planos-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:14px;align-items:start}.planos-frame{padding:clamp(9px,2vw,30px);border:1px solid #d1bea5;border-radius:15px;background:#efe1cc url(planos-temas.png) no-repeat;background-size:400% 200%}.frame-0{background-position:0 0}.frame-1{background-position:33.333% 0}.frame-2{background-position:66.666% 0}.frame-3{background-position:100% 0}.frame-4{background-position:0 100%}.frame-5{background-position:33.333% 100%}.frame-6{background-position:66.666% 100%}.frame-7{background-position:100% 100%}.planos-art{position:relative;margin:auto;max-width:900px}.planos-art img{width:100%;display:block;border-radius:8px}.planos-shell[data-p-theme=winter] img{filter:saturate(.88)}.planos-shell[data-p-theme=autumn] img,.planos-shell[data-p-theme=halloween] img{filter:sepia(.14)}
+.planos-grid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);gap:14px;align-items:start}.planos-frame{padding:clamp(9px,2vw,30px);border:1px solid #d1bea5;border-radius:15px;background:#efe1cc}.planos-art{position:relative;margin:auto;max-width:900px}.planos-art img{width:100%;display:block;border-radius:8px}
 .planos-shell .p-pin{position:absolute;transform:translate(-50%,-50%);padding:4px 6px;font-size:clamp(9px,1vw,12px);max-width:30%;line-height:1.15;background:#fffaf1e8;box-shadow:0 2px 6px #0003}.p-pin small{display:block;color:inherit;font-size:9px}.planos-side{border-radius:13px;border:1px solid #decdb6;background:#fffaf0;padding:13px;min-width:0}.planos-side h3{margin:12px 0;color:#382d22}.planos-roomlist button{font-size:11px;padding:5px 7px}.p-entity{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e1d3c0;padding:9px 0}.p-entity strong{font-size:.85rem;overflow-wrap:anywhere}.p-entity small{display:block;color:#73634e;font-size:.78rem}.p-tools button{font-size:.78rem}.p-note{line-height:1.4}.planos-side>p[role=status]{white-space:pre-line;font-size:.8rem}
 @media(max-width:820px){.planos-grid{grid-template-columns:1fr}.planos-shell .p-pin span{font-size:9px}.planos-frame{padding:8px}.planos-side{padding:10px}}
 .floor-0 .pin-0{left:29.1%;top:34.5%}
@@ -30,15 +29,5 @@
 .floor-2 .pin-8{left:80.2%;top:43.0%}
 .p-device-symbol{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:8px;background:#efe5d5;color:#684e2e;font-size:16px}.p-device-main{flex:1;min-width:0}.p-device-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.p-device-actions button{white-space:nowrap;font-size:.78rem}.p-device-main details{margin-top:5px;font-size:.78rem;color:#75634f}.p-device-main summary{cursor:pointer}.p-detail{display:flex;gap:7px;justify-content:space-between;padding:4px 0;overflow-wrap:anywhere}.p-detail b{font-weight:600;color:#382d22}.p-pin small{white-space:normal}
 
-/* The validated floor-plan and pin percentages are never changed by a theme.
-   The same scene as Inicio adds context around it. */
-.planos-shell{--p:var(--active);background:var(--panel);color:var(--text);border-color:var(--border)}
-.planos-top h2,.planos-side h3{color:var(--text)}
-.planos-top p,.p-status,.p-note,.p-entity small{color:var(--muted)}
-.planos-side{background:var(--panel);border-color:var(--border)}
-.planos-shell button,.planos-top select{background:var(--button);color:var(--text);border-color:var(--border)}
-.planos-frame{background:var(--panel);border-color:var(--border);padding:10px;overflow:hidden}
-.planos-frame::before{display:block;content:"";aspect-ratio:16/5;margin:0 0 10px;border-radius:8px;background-image:var(--scene-art,url("private-house.png"));background-size:cover;background-position:center 55%}
-.planos-shell .planos-art img{filter:none}
-.planos-shell .p-pin{background:#fffaf1ed;color:#382d22}
-.planos-shell .p-pin[aria-pressed=true]{background:var(--active);color:var(--active-text)}
+/* Plain, fixed plan at its original proportions. */
+.planos-art{max-width:none}.planos-frame{padding:10px}.planos-shell .p-pin[aria-pressed=true]{background:var(--p);color:#fff}
