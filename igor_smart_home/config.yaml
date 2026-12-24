@@ -1,6 +1,6 @@
 name: Erebor Smart Home
 description: Panel local de energía, iluminación y seguridad para Home Assistant.
-version: "0.4.9"
+version: "0.4.10"
 slug: igor_smart_home
 arch:
   - amd64

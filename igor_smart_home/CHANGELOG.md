@@ -1,3 +1,7 @@
+## 0.4.10
+
+- Preserva el emblema Erebor al cambiar de tema.
+
 ## 0.4.9
 
 - Soporte opcional para una extensión local independiente, conectada mediante un puente autenticado.
