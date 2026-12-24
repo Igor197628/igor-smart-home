@@ -210,7 +210,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if not TOKEN: raise RuntimeError('Sin token interno')
             req=Request(API+'camera_proxy_stream/'+entity,headers={'Authorization':'Bearer '+TOKEN,'Accept':'multipart/x-mixed-replace'})
-            with urlopen(req,timeout=20) as res:
+            with urlopen(req,timeout=35) as res:
                 mime=res.headers.get('Content-Type','')
                 if res.headers.get_content_type()!='multipart/x-mixed-replace' or not res.headers.get_param('boundary'):
                     return self.js(502,{'error':'Flujo MJPEG no disponible'})
@@ -232,7 +232,7 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError,ConnectionResetError):
             pass
         except Exception as err:
-            if not started: return self.error(err)
+            if not started: return self.js(502,{'error':'Flujo MJPEG no disponible'+(f' (HTTP {err.code})' if isinstance(err,HTTPError) else '')})
         finally:
             CAMERA_STREAM_SLOTS.release()
     def do_GET(self):
@@ -246,13 +246,19 @@ class Handler(BaseHTTPRequestHandler):
         if path=='/private-house.png':
             try: return self.send(200,house_source().read_bytes(),'image/png')
             except OSError: return self.js(404,{'error':'Ilustración privada no disponible'})
-        if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE,'private_house':house_source().is_file(),'house_custom':house_source()==PRIVATE_HOUSE})
+        if path=='/api/config': return self.js(200,{'devices':planos.display_config(CFG),'nonce':NONCE,'private_house':house_source().is_file(),'house_custom':house_source()==PRIVATE_HOUSE})
         if path=='/api/planos':
             try:
                 raw,_=upstream('states')
                 allowed={x['id'] for x in CFG['lights'] if x['id'].startswith('switch.') and x['id'] in CONTROLS and x['id'] not in {CFG['garage'],CFG['ev']['pause']}}
-                with planos.connection(TOKEN) as call:
-                    return self.js(200,{'rooms':planos.read_rooms(call,json.loads(raw),allowed)})
+                states=json.loads(raw)
+                try:
+                    with planos.connection(TOKEN) as call:
+                        rooms=planos.read_rooms(call,states,allowed)
+                    registry=True
+                except Exception:
+                    rooms=None;registry=False
+                return self.js(200,{'rooms':planos.configured_rooms(CFG,states,allowed,rooms),'registry':registry})
             except Exception as e: return self.error(e)
         if path=='/api/planos/provision':
             try:

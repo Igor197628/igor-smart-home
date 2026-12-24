@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.6
+- Domótica integrada en Planos: migración local de la distribución validada; incluye el inventario existente aunque no responda el registro de áreas. Nuevas entidades por área de HA.
+- Lecturas agrupadas de V2C, fotovoltaica y NAS. Accesos a cámaras y controles existentes sin ampliar permisos.
+- Cámaras: vistas por imágenes periódicas, directo MJPEG bajo demanda, recuperación de imágenes y reintentos espaciados con estado de error. Grabación Synology sin cambios.
+
 ## 0.4.5
 - Nueva pestaña Planos integrada: tres plantas V6 aprobadas, jardín central de 108 m² y temas estacionales y festivos con geometría fija.
 - Lectura de entidades por área de Home Assistant y asistente de creación/renombrado de áreas, con simulación y confirmación.
