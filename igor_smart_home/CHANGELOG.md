@@ -1,5 +1,10 @@
 # Cambios
 
+## 0.4.5
+- Nueva pestaña Planos integrada: tres plantas V6 aprobadas, jardín central de 108 m² y temas estacionales y festivos con geometría fija.
+- Lectura de entidades por área de Home Assistant y asistente de creación/renombrado de áreas, con simulación y confirmación.
+- Conserva el inventario privado, los controles autorizados y la aplicación existente. No acciona ni asigna dispositivos durante la actualización.
+
 ## 0.4.4
 - Vivienda ilustrada con EQB negro sobre césped incorporada a la aplicación; Inicio, Energía y Temas actualizan la imagen sin copiar archivos por Samba.
 - V2C: confirmación por estado y potencia real tras solicitar reanudación, aviso de pausa persistente y diagnóstico de restricciones disponibles, sin modificar límites ni control dinámico.

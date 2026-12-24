@@ -6,6 +6,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit, parse_qs, urlencode
 from datetime import datetime, timezone, timedelta
 import math, threading
+import planos
 BASE=Path(__file__).parent
 CONFIG_FILE=Path('/config/devices.json')
 PRIVATE_HOUSE=Path('/config/house.png')
@@ -238,13 +239,25 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
         static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png','/eqb.png':'eqb.png','/trydan.png':'trydan.png'}
+        static.update({"/"+name:name for name in ('planos.js','planos.css','planos-config.json','sotano.png','planta-baja.png','planta-primera.png','planos-temas.png')})
         if path in static:
             ext=static[path].split('.')[-1]
-            return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png'}[ext])
+            return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png','json':'application/json'}[ext])
         if path=='/private-house.png':
             try: return self.send(200,house_source().read_bytes(),'image/png')
             except OSError: return self.js(404,{'error':'Ilustración privada no disponible'})
         if path=='/api/config': return self.js(200,{'devices':CFG,'nonce':NONCE,'private_house':house_source().is_file(),'house_custom':house_source()==PRIVATE_HOUSE})
+        if path=='/api/planos':
+            try:
+                raw,_=upstream('states')
+                allowed={x['id'] for x in CFG['lights'] if x['id'].startswith('switch.') and x['id'] in CONTROLS and x['id'] not in {CFG['garage'],CFG['ev']['pause']}}
+                with planos.connection(TOKEN) as call:
+                    return self.js(200,{'rooms':planos.read_rooms(call,json.loads(raw),allowed)})
+            except Exception as e: return self.error(e)
+        if path=='/api/planos/provision':
+            try:
+                with planos.connection(TOKEN) as call: return self.js(200,planos.provision(call))
+            except Exception as e:return self.error(e)
         if path=='/api/states':
             try:
                 raw,_=upstream('states')
@@ -280,8 +293,15 @@ class Handler(BaseHTTPRequestHandler):
         return self.js(404,{'error':'Ruta no encontrada'})
     def do_POST(self):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
-        if urlsplit(self.path).path!='/api/control': return self.js(404,{'error':'Ruta no encontrada'})
+        path=urlsplit(self.path).path
+        if path not in ('/api/control','/api/planos/provision'): return self.js(404,{'error':'Ruta no encontrada'})
         if not secrets.compare_digest(self.headers.get('X-Panel-Nonce',''),NONCE): return self.js(403,{'error':'Sesión del panel no válida'})
+        if path=='/api/planos/provision':
+            try:
+                n=int(self.headers.get('Content-Length','0'))
+                if not 0<n<=128 or json.loads(self.rfile.read(n))!={'confirm':True}:return self.js(400,{'error':'Confirmación requerida'})
+                with planos.LOCK,planos.connection(TOKEN) as call:return self.js(200,planos.provision(call,True))
+            except Exception as e:return self.error(e)
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=1024: raise ValueError()
