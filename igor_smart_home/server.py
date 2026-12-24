@@ -239,10 +239,11 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allowed(): return self.js(403,{'error':'Solo Ingress'})
         path=urlsplit(self.path).path
         static={'/':'index.html','/index.html':'index.html','/app.js':'app.js','/style.css':'style.css','/seasons.png':'seasons.png','/festivals.png':'festivals.png','/eqb.png':'eqb.png','/trydan.png':'trydan.png'}
-        static.update({"/"+name:name for name in ('planos.js','planos.css','planos-config.json','sotano.png','planta-baja.png','planta-primera.png','planos-temas.png')})
+        static.update({"/"+name:name for name in ('calendar.js','planos.js','planos.css','planos-config.json','sotano.png','planta-baja.png','planta-primera.png','planos-temas.png')})
+        static.update({"/theme-"+name+".webp":"theme-"+name+".webp" for name in ("spring","summer","autumn","winter","christmas","olentzero","reyes","carnival","easter","halloween","hispanidad","sanjuan","valentine","newyear","basque","middle-earth")})
         if path in static:
             ext=static[path].split('.')[-1]
-            return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png','json':'application/json'}[ext])
+            return self.send(200,(BASE/'web'/static[path]).read_bytes(),{'html':'text/html; charset=utf-8','js':'application/javascript','css':'text/css','png':'image/png','webp':'image/webp','json':'application/json'}[ext])
         if path=='/private-house.png':
             try: return self.send(200,house_source().read_bytes(),'image/png')
             except OSError: return self.js(404,{'error':'Ilustración privada no disponible'})

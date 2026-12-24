@@ -71,3 +71,27 @@ En la barra lateral, abre **Planos**. Selecciona Sótano, Planta baja o Planta p
 Domótica pasa a Planos; los accesos rápidos de Inicio se mantienen. El inventario privado existente se adapta mediante nombres y salas (no se modifica el archivo ni se escriben asignaciones en HA). Los equipos conocidos se muestran en la ubicación validada y las restantes entidades se leen de sus áreas HA. Para cambiar una ubicación del inventario explícitamente, se puede añadir un objeto privado `planos_areas` con claves entity_id y valores iguales al nombre del área. No se publican identificadores de dispositivos.
 
 Las tres vistas de cámara se actualizan por imágenes JPEG/PNG/WebP cada cinco segundos, escalonadas y con espera progresiva ante errores. Al ampliar una cámara, se intenta MJPEG; si no recibe fotogramas, conserva la última imagen, vuelve a actualizar imágenes y reintenta el directo después de un minuto. Solo se abre directo para la vista ampliada. El estado muestra si hay vídeo o imagen periódica. HLS/WebRTC no se implementan en esta versión: el vídeo depende del flujo MJPEG que HA proporcione; la imagen de respaldo depende del proxy de cámara HA. Si tampoco funciona, prueba la cámara en el panel nativo de HA; comprueba el estado y los registros de la integración. Sin acceso externo ni cambios en Synology.
+
+## Temas ilustrados (0.4.7)
+
+Seleccionar **Automático** aplica el calendario de Europe/Madrid y revisa el cambio cada 30 segundos. Las preferencias manuales permanecen hasta volver a Automático. Inicio, Energía, Temas y Planos comparten la selección. Los planos V6 conservan todas sus estancias y posiciones. Las ilustraciones se sirven localmente, sin CDN ni Internet. Una vivienda personalizada configurada por el usuario conserva su propia imagen en Inicio y Energía.
+
+| Tema | Fecha automática |
+|---|---|
+| Invierno | diciembre–febrero, salvo fiestas |
+| Primavera | marzo–mayo |
+| Verano | junio–agosto |
+| Otoño | septiembre–noviembre |
+| Navidad | diciembre, salvo 24 y 31 |
+| Olentzero | 24 de diciembre |
+| Año Nuevo | 31 de diciembre y 1 de enero |
+| Reyes Magos | 5–6 de enero |
+| San Valentín | 14 de febrero |
+| Carnaval | jueves a martes antes de Ceniza |
+| Semana Santa | Ramos a Domingo de Resurrección |
+| San Juan | 23–24 de junio |
+| Hispanidad | 12 de octubre |
+| Halloween | 25–31 de octubre |
+| Contemporáneo, Euskal Jaia, Tierra Media | selección manual |
+
+Las fiestas prevalecen sobre la estación. Pruebas: `node TEST_CALENDAR.js`.

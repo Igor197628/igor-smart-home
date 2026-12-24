@@ -65,33 +65,19 @@ const metric=(label,id,cls='',d=0)=>'<article class="card metric"><div class="la
 const readLocal=(key,fallback)=>{try{return JSON.parse(localStorage.getItem('igor.v2.'+key)||'null')??fallback}catch{return fallback}};
 const writeLocal=(key,v)=>{try{localStorage.setItem('igor.v2.'+key,JSON.stringify(v))}catch{}};
 let counts=readLocal('usage',{}),pins=readLocal('pins',null);
-const themeOptions=[
- ['auto','Automático','Temporada según fecha'],['default','Contemporáneo','Azul noche y verde jade'],
- ['winter','Invierno','Azul glaciar y nieve'],['christmas','Navidad','Verde abeto, oro y luces'],
- ['spring','Primavera','Crema, salvia y flores'],['summer','Verano','Turquesa, sol y costa'],
- ['autumn','Otoño','Cobre, ámbar y hojas'],['carnival','Carnavales','Violeta, magenta y oro'],
- ['valentine','San Valentín','Rosa, crema y granate'],['middle-earth','Tierra Media','Bosque, piedra y oro antiguo']
-];
+const themeOptions=window.IgorCalendar.options;
 let theme=themeOptions.some(t=>t[0]===readLocal('theme','auto'))?readLocal('theme','auto'):'auto';
 const packOptions=[['outline','Minimalista','Trazos precisos'],['solid','Formal','Siluetas compactas'],['duotone','Modernos','Relieve discreto'],['color','Ilustrados','Color por dispositivo'],['playful','Festivos','Formas redondas y destellos']];
 const graphicOptions=[['realistic','Realista','Paisaje y vivienda'],['animated','Animado','Paisaje con pulsos luminosos'],['isometric','Isométrico','Modelo vectorial de vivienda'],['technical','Técnico','Esquema de conexiones'],['minimal','Minimalista','Solo símbolos y datos']];
 const modeOptions=[['auto','Según tema'],['light','Claro'],['dark','Oscuro']];
-const seasonOptions=[['auto','Automático'],['none','Sin decoración'],['christmas','Navidad'],['carnival','Carnavales'],['valentine','San Valentín'],['spring','Primavera'],['summer','Verano'],['autumn','Otoño'],['winter','Invierno']];
+const seasonOptions=[['auto','Automático'],['none','Sin decoración'],...themeOptions.filter(t=>!['auto','default','middle-earth'].includes(t[0])).map(t=>t.slice(0,2))];
 let packPrefs=readLocal('iconPacks',{}),seasonPrefs=readLocal('decorations',{}),graphicPrefs=readLocal('graphics',{}),mode=readLocal('mode','auto');
 if(!packPrefs||typeof packPrefs!=='object')packPrefs={};if(!seasonPrefs||typeof seasonPrefs!=='object')seasonPrefs={};if(!graphicPrefs||typeof graphicPrefs!=='object')graphicPrefs={};
 if(!modeOptions.some(t=>t[0]===mode))mode='auto';
 let iconPack='color',decoration='auto',graphic='animated',lastEffective='';
-function calendarTheme(date=new Date()){
- const m=date.getMonth()+1,d=date.getDate();
- if(m===12||m===1&&d<=6)return 'christmas';
- if(m===2&&d===14)return 'valentine';
- // Gregorian Easter; Carnival weekend through Shrove Tuesday (47 days before Easter).
- const y=date.getFullYear(),a=y%19,b=Math.floor(y/100),c=y%100,e=Math.floor(b/4),f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-e-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*(b%4)+2*i-h-k)%7,n=Math.floor((a+11*h+22*l)/451),v=h+l-7*n+114;
- const easter=new Date(y,Math.floor(v/31)-1,v%31+1,12),day=new Date(y,m-1,d,12),delta=Math.round((easter-day)/86400000);
- if(delta>=47&&delta<=51)return 'carnival';
- return m>=3&&m<=5?'spring':m>=6&&m<=8?'summer':m>=9&&m<=11?'autumn':'winter'
-}
-function effectiveTheme(date=new Date()){return theme==='auto'?calendarTheme(date):theme}
+function calendarTheme(date=new Date()){return window.IgorCalendar.calendar(date)}
+function effectiveTheme(date=new Date()){return window.IgorCalendar.effective(theme,date)}
+window.IgorTheme={get:()=>theme,set:id=>{if(window.IgorCalendar.valid(id)){theme=id;writeLocal('theme',theme);applyTheme();render()}},effective:()=>effectiveTheme()};
 function activeDecoration(date=new Date()){if(decoration!=='auto')return decoration;let t=effectiveTheme(date);return seasonOptions.some(s=>s[0]===t)?t:'none'}
 function applyTheme(){
  const effective=effectiveTheme();lastEffective=effective;
@@ -99,13 +85,13 @@ function applyTheme(){
  decoration=seasonOptions.some(t=>t[0]===seasonPrefs[effective])?seasonPrefs[effective]:'auto';
  graphic=graphicOptions.some(t=>t[0]===graphicPrefs[effective])?graphicPrefs[effective]:'animated';
  document.documentElement.dataset.theme=effective;document.documentElement.dataset.icons=iconPack;document.documentElement.dataset.decor=activeDecoration();
- document.documentElement.dataset.graphic=graphic;document.documentElement.dataset.mode=mode==='auto'?(['spring','summer','valentine'].includes(effective)?'light':'dark'):mode;
+ document.documentElement.dataset.graphic=graphic;document.documentElement.dataset.mode=mode==='auto'?(['spring','summer','valentine','easter','hispanidad','basque'].includes(effective)?'light':'dark'):mode;
  const mark=$('.mark');if(mark)mark.innerHTML=icon('home');const refresh=$('#refresh');if(refresh)refresh.innerHTML=icon('refresh');const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration()==='none'?'':decorArt(activeDecoration())
 }
 function themeName(id){return themeOptions.find(t=>t[0]===id)?.[1]||id}
 function sceneClass(t){return t==='auto'?calendarTheme():t==='default'?(privateHouse?'default':'spring'):t}
-function houseSceneClass(t){return 'scene-photo scene-'+sceneClass(t)+(privateHouse?' private-house':'')}
-function houseOrnament(t){let sc=sceneClass(t);return privateHouse&&seasonOptions.some(x=>x[0]===sc)&&!['auto','none'].includes(sc)?'<span class="house-ornament" aria-hidden="true">'+decorArt(sc)+'</span>':''}
+function houseSceneClass(t){return 'scene-photo scene-'+sceneClass(t)+(privateHouse?' private-house':'')+(houseCustom?' custom-house':'')}
+function houseOrnament(t){return ''}
 function themesPage(){return '<div class="appearance-heading"><div><h2>Aspecto de tu hogar</h2><p class="tiny">Tema actual: '+esc(themeName(effectiveTheme()))+'</p></div><div class="mode-picker" aria-label="Modo de pantalla">'+modeOptions.map(([id,label])=>'<button data-mode-choice="'+id+'" aria-pressed="'+(mode===id)+'" class="'+(mode===id?'chosen':'')+'">'+label+'</button>').join('')+'</div></div><div class="theme-grid">'+themeOptions.map(([id,name,desc])=>'<button class="theme-choice '+(theme===id?'chosen':'')+'" data-theme-choice="'+id+'" aria-pressed="'+(theme===id)+'"><div class="theme-preview '+houseSceneClass(id)+'">'+houseOrnament(id)+'</div><div class="theme-caption"><strong>'+esc(name)+'</strong><span>'+esc(desc)+'</span>'+(theme===id?'<b>Activo</b>':'')+'</div></button>').join('')+'</div><h2 class="section">Iconos · '+esc(themeName(effectiveTheme()))+'</h2><div class="pack-grid">'+packOptions.map(([id,label,desc])=>'<button class="pack-option '+(iconPack===id?'chosen':'')+'" data-pack-choice="'+id+'" aria-pressed="'+(iconPack===id)+'"><span class="pack-samples">'+['home','energy','car','lights','cameras'].map(n=>icon(n,id)).join('')+'</span><strong>'+label+'</strong><span class="tiny">'+desc+'</span></button>').join('')+'</div><h2 class="section">Estilo del diagrama</h2><div class="graphic-grid">'+graphicOptions.map(([id,label,desc])=>'<button class="graphic-option '+(graphic===id?'chosen':'')+'" data-graphic-choice="'+id+'" aria-pressed="'+(graphic===id)+'"><span class="graphic-sample sample-'+id+'">'+(id==='realistic'||id==='animated'||(privateHouse&&id==='isometric')?'<span class="'+houseSceneClass(effectiveTheme())+'">'+houseOrnament(effectiveTheme())+'</span>':icon(id==='technical'?'grid':id==='minimal'?'energy':'home'))+'</span><strong>'+label+'</strong><small>'+desc+'</small></button>').join('')+'</div><h2 class="section">Icono estacional de la cabecera</h2><div class="decor-grid">'+seasonOptions.map(([id,label])=>'<button class="decor-option '+(decoration===id?'chosen':'')+'" data-decor-choice="'+id+'" aria-pressed="'+(decoration===id)+'">'+(id==='auto'?icon('clock'):id==='none'?icon('home'):decorArt(id))+'<span>'+label+'</span></button>').join('')+'</div><p class="tiny">Preferencias guardadas en este navegador; no cambian la configuración de los dispositivos.</p>'}
 const toggle=(id,label,mini=false)=>'<button data-entity="'+esc(id)+'" data-action="'+(state(id)==='on'?'turn_off':'turn_on')+'" class="'+(mini?'mini-switch ':'')+(state(id)==='on'?'on':'')+'" '+(!online||!ok(id)||busy?'disabled':'')+'>'+esc(label||(state(id)==='on'?'Apagar':'Encender'))+'</button>';
 const star=id=>'<button class="star '+(pins.includes(id)?'pinned':'')+'" data-pin="'+esc(id)+'" title="'+(pins.includes(id)?'Quitar de favoritos':'Añadir a favoritos')+'" aria-label="Cambiar favorito" aria-pressed="'+pins.includes(id)+'">'+icon('star',pins.includes(id)?'solid':'outline')+'</button>';
@@ -208,17 +194,17 @@ function energyMap(){
  return '<article class="card energy-map"><div class="map-header"><div><h2>'+icon('energy')+' Flujo de energía</h2><span class="tiny">Potencia instantánea · Huawei EMMA y V2C</span></div><span class="live-status '+(online?'live':'')+'"><i></i>'+(online?'En directo':'Sin conexión')+'</span></div>'+scene+'<div class="flow-metrics">'+flowMetric('Solar',pv,'solar','sun')+flowMetric('Vivienda',load,'loadwire','home','Consumo total')+flowMetric('Red',grid,'gridwire','grid',gridStatus)+flowMetric('Batería',bat,'batterywire','battery',batStatus+(Number.isFinite(soc)?' · '+num(e.soc,1)+' %':''))+flowMetric('Vehículo',ev,'evwire','car',evStatus)+'</div><p class="map-note">La batería y la red muestran carga o descarga según sus sensores. La rama V2C se descuenta del consumo total de vivienda cuando hay lectura válida.'+esc(balance)+'</p></article>';
 }
 function privatePhotoScene({pv,grid,bat,household,ev,marker}){
- const t=effectiveTheme(),connected=online&&ok(cfg.ev.connected)&&state(cfg.ev.connected)==='on';
+ const t=effectiveTheme(),wide=!houseCustom&&t!=='default',connected=online&&ok(cfg.ev.connected)&&state(cfg.ev.connected)==='on';
  // Normalized artistic anchors, not a wiring plan. Solar on the roof, charging box at right.
  const roof=[300,84],battery=[83,374],gridNode=[747,118],charger=[730,263],hub=[406,326];
- const tag=(x,y,label,power,k)=>'<g class="house-tag '+k+'" transform="translate('+x+' '+y+')"><rect x="-47" y="-17" width="94" height="34" rx="8"/><text y="-3" text-anchor="middle">'+label+'</text><text y="12" text-anchor="middle">'+esc(fmtPower(power))+'</text></g>';
+ const tag=(x,y,label,power,k)=>'<g class="house-tag '+k+'" transform="translate('+x+' '+y+')'+(wide?' scale(1 1.48)':'')+'"><rect x="-47" y="-17" width="94" height="34" rx="8"/><text y="-3" text-anchor="middle">'+label+'</text><text y="12" text-anchor="middle">'+esc(fmtPower(power))+'</text></g>';
  return '<div class="photo-flow '+houseSceneClass(t)+'">'+houseOrnament(t)+'<svg viewBox="0 0 800 450" preserveAspectRatio="none" role="img" aria-label="Flujos de potencia de la vivienda personalizada, representación esquemática"><defs>'+marker+'</defs>'+
  flowLine(pv,[roof,[300,195],[390,195],[390,306],[400,317]],'solar',true)+
  flowLine(bat,[battery,[272,374],[272,326],[393,326]],'batterywire',false)+
  flowLine(grid,[gridNode,[747,194],[511,194],[511,306],[419,317]],'gridwire',true)+
  flowLine(household,[[348,262],[348,285],[406,285],[406,313]],'loadwire',false)+
  flowLine(ev,[charger,[754,263],[754,392],[545,392],[545,340],[419,333]],'evwire',false)+
- (connected?'<path class="house-charge-cable" d="M730 270 Q744 294 726 312 L710 320" />'+(Number.isFinite(ev)&&ev>5?'<path class="wire flowing evwire" d="M730 270 Q744 294 726 312 L710 320" />':''):'')+
+ (connected&&t!=='olentzero'?'<path class="house-charge-cable" d="M730 270 Q744 294 726 312 L710 320" />'+(Number.isFinite(ev)&&ev>5?'<path class="wire flowing evwire" d="M730 270 Q744 294 726 312 L710 320" />':''):'')+
  '<g class="photo-hub"><circle cx="'+hub[0]+'" cy="'+hub[1]+'" r="13"/><path d="m407 316-7 11h6l-2 10 9-13h-6z"/></g>'+
  tag(300,45,'Solar',pv,'solar')+tag(83,350,'Batería',bat,'batterywire')+tag(747,94,'Red',grid,'gridwire')+tag(348,239,'Casa',household,'loadwire')+tag(650,409,'V2C',ev,'evwire')+'</svg></div>'
 }
@@ -262,7 +248,7 @@ const weatherVal=(v,u='')=>v===undefined||v===null?'—':esc(Number.isFinite(Num
 function weatherCard(){let w=states[cfg.weather],a=w?.weather||{},cond=state(cfg.weather);
  return '<article class="card weather weather-v3"><div class="weather-heading"><span>'+icon('cloud')+' El tiempo en casa</span></div><div class="weather-main">'+weatherIcon(cond)+'<div><div class="weather-temp">'+(ok(cfg.weather)?weatherVal(a.temperature,a.temperature_unit||'°C'):'—')+'</div><div class="weather-condition">'+esc(weatherLabel(cond))+'</div></div></div><div class="weather-details"><span>'+icon('humidity')+' Humedad <b>'+(ok(cfg.weather)?weatherVal(a.humidity,'%'):'—')+'</b></span><span>'+icon('wind')+' Viento <b>'+(ok(cfg.weather)?weatherVal(a.wind_speed,a.wind_speed_unit||''):'—')+'</b></span></div><div class="forecast">'+(forecast.length?forecast.map(f=>'<div class="forecast-day"><div class="day">'+esc(new Date(f.datetime).toLocaleDateString('es-ES',{weekday:'short'}))+'</div>'+weatherIcon(f.condition)+'<b>'+weatherVal(f.temperature,'°')+'</b> <small>'+weatherVal(f.templow,'°')+'</small>'+(Number.isFinite(Number(f.precipitation_probability))&&f.precipitation_probability!=null?'<div class="rain-chance">'+weatherVal(f.precipitation_probability,'%')+' lluvia</div>':'')+'</div>').join(''):'<span class="tiny">'+(forecastError?'Previsión no disponible en HA':'Consultando previsión…')+'</span>')+'</div></article>';
 }
-function decorArt(kind){const art={
+function decorArt(kind){const symbols={olentzero:'🧑‍🎄',reyes:'👑',newyear:'🎆',easter:'🌿',hispanidad:'🇪🇸',halloween:'🎃',sanjuan:'✨',basque:'🌿'};if(symbols[kind])return '<span class="decor-art decor-symbol" aria-hidden="true">'+symbols[kind]+'</span>';const art={
  christmas:'<path d="M12 2 5 12h4L3 20h18l-6-8h4z" fill="#69c99b" stroke="#d1efc9"/><path d="M12 1v5M9 3h6" stroke="#ffe098" stroke-width="2"/><circle cx="9" cy="14" r="1.4" fill="#ef7777"/><circle cx="15" cy="17" r="1.4" fill="#ffe098"/><rect x="10" y="20" width="4" height="3" fill="#ba916b"/>',
  carnival:'<path d="M2 7q5-4 10 0 5-4 10 0l-2 9-5 2-3-4-3 4-5-2z" fill="#ba9ee8" stroke="#f8ce7e" stroke-width="1.4"/><path d="M5 9q3-2 5 1l-1 3-4-1zm9 1q2-3 5-1v3l-4 1z" fill="#26353e"/><path d="M6 3 4 1m13 2 2-2M2 21l3-3m16 0 2 3" stroke="#f5cb6a" stroke-width="2"/>',
  spring:'<path d="M12 23V9m0 10Q3 12 3 19l9 3m0-5q9-8 9-1l-9 4" stroke="#7bd3a0" fill="#7bd3a0"/><g fill="#f3a5c7"><circle cx="12" cy="5" r="4"/><circle cx="7" cy="8" r="4"/><circle cx="17" cy="8" r="4"/><circle cx="9" cy="12" r="4"/><circle cx="15" cy="12" r="4"/></g><circle cx="12" cy="9" r="3.3" fill="#f9da87"/>',
@@ -271,7 +257,7 @@ function decorArt(kind){const art={
  valentine:'<path d="M12 21 3 12C-1 6 6 1 12 7c6-6 13-1 9 5Z" fill="#de6686" stroke="#ffe1e7" stroke-width="1.5"/>',
  winter:'<g stroke="#bce5fd" stroke-width="1.7" fill="none" stroke-linecap="round"><path d="M12 1v22M2.5 6.5l19 11M2.5 17.5l19-11M8 3l4 4 4-4m-8 18 4-4 4 4M2 11l5-1 1-5m14 8-5 1-1 5M2 13l5 1 1 5m14-8-5-1-1-5"/></g>'
 };return '<svg class="decor-art" viewBox="0 0 24 24" aria-hidden="true">'+(art[kind]||'')+'</svg>'}
-function seasonalCard(){let d=activeDecoration();if(d==='none')return '';if(d==='christmas')return festiveCard();let names={carnival:['Carnaval','Máscaras y confeti'],spring:['Primavera','Flores y días más largos'],summer:['Verano','Sol y mar'],autumn:['Otoño','Hojas y tonos cálidos'],winter:['Invierno','Nieve y luz de invierno']};return '<aside class="card season-card"><div><strong>'+names[d][0]+'</strong><span>'+names[d][1]+'</span></div><div class="season-artwork">'+decorArt(d)+decorArt(d)+decorArt(d)+'</div></aside>'}
+function seasonalCard(){let d=activeDecoration();if(d==='none')return '';if(d==='christmas')return festiveCard();let names={carnival:['Carnaval','Máscaras y confeti'],spring:['Primavera','Flores y días más largos'],summer:['Verano','Sol y mar'],autumn:['Otoño','Hojas y tonos cálidos'],winter:['Invierno','Nieve y luz de invierno']};return '<aside class="card season-card"><div><strong>'+(names[d]?.[0]||themeName(d))+'</strong><span>'+(names[d]?.[1]||'Temporada especial')+'</span></div><div class="season-artwork">'+decorArt(d)+decorArt(d)+decorArt(d)+'</div></aside>'}
 function festiveCard(){
 
  const king=(x,skin,robe,beard)=>`<g transform="translate(${x} 3)"><path d="M5 38 1 56h32l-4-18-11-6z" fill="${robe}"/><path d="M10 15h18v13c0 12-18 12-18 0z" fill="${skin}"/><path d="M6 15 3 6l10 4 6-7 6 7 10-4-3 9z" fill="#eac66b" stroke="#ffe5a2"/><path d="M11 27q8 6 16 0l-3 9-5 5-5-5z" fill="${beard}"/><path d="M13 21h2m8 0h2" stroke="#28303c" stroke-width="2" stroke-linecap="round"/><rect x="26" y="38" width="13" height="12" rx="2" fill="#d5aa64"/><path d="M32 38v12m-6-5h13" stroke="#fff0bc"/></g>`;
@@ -388,12 +374,12 @@ function render(){if(!cfg)return;if(page!=='cameras'&&cameraSessions.size)stopCa
 if(page==='home')html=(weatherOpen?'<div class="weather-expanded">'+weatherCard()+'</div>':'')+'<div class="home-top">'+energyMap()+'<aside class="home-aside">'+roomShortcuts()+favorites()+'</aside></div>'+compactCharge();
 if(page==='energy')html=energyMap()+'<div class="grid split">'+solarForecastCard()+electricityMapsCard()+'</div>'+'<div class="grid split">'+chartCard('energy')+'<div class="card"><div class="muted">Energía de hoy</div>'+row('Producción FV',val(e.pv_day,2))+row('Consumo',val(e.load_day,2))+row('Importación de red',val(e.grid_in,2))+row('Exportación de red',val(e.grid_out,2))+row('Potencia batería (con signo)',val(e.battery))+row('Carga batería',val(e.bat_in,2))+row('Descarga batería',val(e.bat_out,2))+'</div></div><div class="card alarm"><strong>Estado del inversor</strong><p>'+esc(pretty(e.inverter))+'</p><p class="warning">'+esc(pretty(e.alarm))+'</p><div class="tiny">Contrastar las alarmas con FusionSolar; no se modifican parámetros eléctricos.</div></div>';
 
-if(page==='planos'){html='<div id="planos-host"></div>';if(document.querySelector('#planos-host')){window.IgorPlanos.refresh();return}}
+if(page==='planos'){html='<div id="planos-host"></div>';if(document.querySelector('#planos-host')){window.IgorPlanos.redraw();window.IgorPlanos.refresh();return}}
 if(page==='garage')html='<div class="garage-main">'+vehicleCard()+v2cControls()+'</div><div class="garage-secondary">'+doorCard()+chartCard('ev')+'</div>'+activeEstimate();
 if(page==='cameras'){if($('.retro-room')){updateCameraRoom();return}html=cameras()}else if(cameraSessions.size)stopCameras()
 if(page==='media')html='<div class="grid devicegrid">'+cfg.media.map(d=>'<article class="card device"><div class="symbol">'+icon('media')+'</div><h3>'+esc(d.name)+'</h3><span class="tiny">'+esc(d.room)+' · '+esc(pretty(d.id))+'</span></article>').join('')+'</div><p class="tiny">Monitorización multimedia inicial. No se envían órdenes a televisores.</p>';
 if(page==='themes')html=themesPage();
-if(page==='settings')html='<div class="grid split"><div class="card"><h2 class="section">Conexión</h2>'+row('Home Assistant',online?'Conectado':'Sin respuesta')+row('Última lectura',last?new Date(last).toLocaleTimeString('es-ES'):'—')+row('Entidades del panel',Object.keys(states).length.toString())+row('Versión','0.4.6')+row('Ilustración de la vivienda',houseCustom?'Personalizada':'Chalet con EQB')+'<p class="tiny">Actualización cada 5 segundos. Preferencias y uso guardados en este navegador.</p></div><div class="card"><h2 class="section">Synology</h2>'+cfg.nas.map(d=>row(d.name,pretty(d.id)+(states[d.id]?.unit?' '+states[d.id].unit:''))).join('')+'</div></div>';
+if(page==='settings')html='<div class="grid split"><div class="card"><h2 class="section">Conexión</h2>'+row('Home Assistant',online?'Conectado':'Sin respuesta')+row('Última lectura',last?new Date(last).toLocaleTimeString('es-ES'):'—')+row('Entidades del panel',Object.keys(states).length.toString())+row('Versión','0.4.7')+row('Ilustración de la vivienda',houseCustom?'Personalizada':'Chalet con EQB')+'<p class="tiny">Actualización cada 5 segundos. Preferencias y uso guardados en este navegador.</p></div><div class="card"><h2 class="section">Synology</h2>'+cfg.nas.map(d=>row(d.name,pretty(d.id)+(states[d.id]?.unit?' '+states[d.id].unit:''))).join('')+'</div></div>';
 if(page==='themes'&&themeRenderKey===html)return;themeRenderKey=page==='themes'?html:'';$('#content').innerHTML=html;if(page==='planos')window.IgorPlanos.mount($('#planos-host'),()=>nonce,(target,id)=>{page=target;render();if(target==='cameras'&&id)expand(id);if(['energy','garage'].includes(target))getHistory()});if(page==='cameras')updateCameraRoom();drawCharts()}
 async function getHistory(force=false){if(!cfg||histBusy||(!force&&Date.now()-historyAt<60000))return;histBusy=true;let h=hours;try{const data=await api('api/history?hours='+h);if(h===hours){history=data;historyError='';historyAt=Date.now()}}catch(e){if(h===hours){history=null;historyError='Histórico no disponible: '+e.message;historyAt=Date.now()}}finally{histBusy=false;if(h!==hours){getHistory(true);return}if(['energy','garage'].includes(page))render()}}
 async function getForecast(){if(!cfg||forecastBusy||Date.now()-forecastAt<15*60000)return;forecastBusy=true;try{forecast=(await api('api/forecast')).forecast||[];forecastError=!forecast.length}catch{forecast=[];forecastError=true}finally{forecastBusy=false;forecastAt=Date.now();if(page==='home')render()}}
@@ -412,7 +398,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCameras
 window.addEventListener('pagehide',stopCameras);
 document.addEventListener('click',async e=>{const img=e.target.closest('img[data-cam]');if(img){expand(img.dataset.cam);return}const b=e.target.closest('button');if(!b)return;
 if(b.id==='cam-close'){$('#camdialog').close();return}
-if(b.dataset.themeChoice&&themeOptions.some(t=>t[0]===b.dataset.themeChoice)){theme=b.dataset.themeChoice;writeLocal('theme',theme);applyTheme();render();return}
+if(b.dataset.themeChoice&&themeOptions.some(t=>t[0]===b.dataset.themeChoice)){window.IgorTheme.set(b.dataset.themeChoice);return}
 if(b.dataset.packChoice&&packOptions.some(t=>t[0]===b.dataset.packChoice)){packPrefs[effectiveTheme()]=b.dataset.packChoice;writeLocal('iconPacks',packPrefs);applyTheme();render();return}
 if(b.dataset.decorChoice&&seasonOptions.some(t=>t[0]===b.dataset.decorChoice)){seasonPrefs[effectiveTheme()]=b.dataset.decorChoice;writeLocal('decorations',seasonPrefs);applyTheme();render();return}
 if(b.dataset.graphicChoice&&graphicOptions.some(t=>t[0]===b.dataset.graphicChoice)){graphicPrefs[effectiveTheme()]=b.dataset.graphicChoice;writeLocal('graphics',graphicPrefs);applyTheme();render();return}
@@ -435,6 +421,6 @@ if(b.hasAttribute('data-apply-power')||b.dataset.session||b.hasAttribute('data-g
  busy=true;++refreshSeq;render();try{await api('api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Nonce':nonce},body:JSON.stringify(body)});if(b.dataset.session)chargeFeedback={action:body.action,at:Date.now()};if(body.action==='pulse'){garageMemory.pulseAt=Date.now();writeLocal('garageMemory',garageMemory)}}catch(err){if(b.dataset.session)chargeFeedback={action:body.action,at:Date.now(),error:err.message};else alert(err.message)}finally{busy=false;await refresh()}return
 }
 if(b.dataset.entity&&!busy&&online){let id=b.dataset.entity;if(id===cfg.ev.pause&&!confirm('¿Confirmas cambiar el estado de pausa de la recarga?'))return;busy=true;render();try{await api('api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Nonce':nonce},body:JSON.stringify({entity:id,action:b.dataset.action})});counts[id]=(counts[id]||0)+1;writeLocal('usage',counts)}catch(err){alert(err.message)}finally{busy=false;await refresh()}}else if(b.id==='refresh'){historyAt=0;forecastAt=0;await refresh()}});
-function clock(){let d=new Date();if(effectiveTheme(d)!==lastEffective){applyTheme();if(cfg)render()}document.documentElement.dataset.decor=activeDecoration(d);const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration(d)==='none'?'':decorArt(activeDecoration(d));$('#date').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});$('#clock').textContent=d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})}
+function clock(){let d=new Date();if(effectiveTheme(d)!==lastEffective){applyTheme();if(cfg)render()}document.documentElement.dataset.decor=activeDecoration(d);const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration(d)==='none'?'':decorArt(activeDecoration(d));$('#date').textContent=d.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'});$('#clock').textContent=d.toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'})}
 window.addEventListener('resize',()=>drawCharts());
 (async()=>{applyTheme();clock();setInterval(clock,30000);try{const c=await api('api/config');cfg=c.devices;nonce=c.nonce;privateHouse=c.private_house===true;houseCustom=c.house_custom===true;if(!Array.isArray(pins)){pins=(cfg.favorite_ids||cfg.lights.slice(0,3).map(d=>d.id)).filter(id=>cfg.lights.some(d=>d.id===id));writeLocal('pins',pins)}render();await refresh();setInterval(refresh,5000)}catch(e){$('#notice').textContent='No se pudo iniciar el panel: '+e.message}})();
