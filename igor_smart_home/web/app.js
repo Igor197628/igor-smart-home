@@ -9,6 +9,7 @@ const icons={
  garage:'<path d="M3 21V8l9-5 9 5v13M6 21V11h12v10M6 15h12m-12 3h12"/>',
  cameras:'<rect x="2.5" y="6" width="14" height="12" rx="3"/><path d="m16.5 10 5-3v10l-5-3z"/><circle cx="7" cy="10" r="1"/>',
  media:'<rect x="2.5" y="4" width="19" height="14" rx="2.5"/><path d="m10 8 5 3-5 3zM8 22h8m-4-4v4"/>',
+ network:'<rect x="3" y="12" width="18" height="8" rx="2"/><path d="M5 8a10 10 0 0 1 14 0M8 5a6 6 0 0 1 8 0M7 16h1m3 0h1m3 0h2"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M10 3h4l.7 2.7 2 .9 2.4-1.4 2 3.5-2 2v2.6l2 2-2 3.5-2.4-1.4-2 .9L14 21h-4l-.7-2.7-2-.9-2.4 1.4-2-3.5 2-2v-2.6l-2-2 2-3.5 2.4 1.4 2-.9z"/>',
  sun:'<circle cx="12" cy="12" r="4.3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
  battery:'<rect x="2.5" y="6" width="18" height="12" rx="2.5"/><path d="M22 10v4M7 9v6m4-6v6m4-6v6"/>',
@@ -52,7 +53,7 @@ function icon(name,pack=iconPack){const outline=icons[name]||icons.home,solid=fi
  if(pack==='color'){art='<rect x=".5" y=".5" width="23" height="23" rx="6" fill="'+color+'" opacity=".22" stroke="none"/><g transform="translate(2 2) scale(.833)" fill="'+(solid?color:'none')+'" stroke="'+(solid?'none':color)+'">'+(solid||outline)+'</g>';width=2}
  if(pack==='playful'){art='<circle cx="12" cy="12" r="11.5" fill="'+color+'" opacity=".26" stroke="none"/><g transform="translate(2.6 2.6) scale(.78)" stroke="'+color+'" fill="none" stroke-width="2.3">'+outline+'</g><path d="M20 1v5m-2.5-2.5h5" stroke="#ffe8b0" stroke-width="1.5"/>';width=2}
  return '<svg class="icon icon-'+pack+'" viewBox="0 0 24 24" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg>'}
-const pages=[['home','home','Inicio'],['energy','energy','Energía'],['planos','home','Planos'],['garage','garage','Garaje y V2C'],['cameras','cameras','Cámaras'],['media','media','Multimedia'],['themes','themes','Temas'],['settings','settings','Estado']];
+const pages=[['home','home','Inicio'],['energy','energy','Energía'],['planos','home','Planos'],['garage','garage','Garaje y V2C'],['cameras','cameras','Cámaras'],['media','media','Multimedia'],['themes','themes','Temas'],['settings','settings','Estado'],['private-extension','network','Red 🔒']];
 let extensionLoad=null;
 function loadPrivateExtension(){
  if(window.IgorPrivateExtension)return Promise.resolve();
@@ -68,9 +69,29 @@ function loadPrivateExtension(){
 }
 function mountPrivateExtension(){
  const el=document.querySelector('#private-extension-host');if(!el)return;
- el.textContent='Conectando con el servicio privado…';
- loadPrivateExtension().then(()=>{if(page==='private-extension'&&el.isConnected)window.IgorPrivateExtension.mount(el,()=>nonce)})
- .catch(e=>{if(el.isConnected){el.replaceChildren();let msg=document.createElement('p');msg.textContent=e.message;let b=document.createElement('button');b.textContent='Reintentar';b.addEventListener('click',mountPrivateExtension);el.append(msg,b)}});
+ el.textContent='Comprobando vínculo con el servicio privado…';
+ const messages={
+  missing:['Falta el archivo de vinculación','Copia extension.json a la carpeta app_configs de Erebor Smart Home y a la del servicio privado. Usa el mismo archivo en ambas.'],
+  unreadable:['Archivo no legible','Comprueba los permisos de lectura de extension.json en la configuración privada.'],
+  invalid:['Archivo de vinculación no válido','Comprueba que sea un JSON válido, con el formato creado por el configurador local. No compartas la clave.'],
+  key_rejected:['El servicio rechaza la vinculación','Comprueba que ambas aplicaciones tienen exactamente el mismo extension.json y que el servicio puede leerlo.'],
+  unreachable:['No se puede conectar al servicio','Comprueba que el servicio privado esté iniciado y su nombre de host interno coincida con extension.json.'],
+  incompatible:['Respuesta incompatible del servicio','Comprueba que el servicio privado instalado sea compatible con este panel.']
+ };
+ function show(status){
+  if(!el.isConnected||page!=='private-extension')return;
+  const [title,detail]=messages[status]||['No se pudo comprobar el vínculo','Revisa el estado del servicio local y reintenta.'];
+  const card=document.createElement('section');card.className='card';
+  const h=document.createElement('h2');h.textContent=title;
+  const p=document.createElement('p');p.textContent=detail;
+  const b=document.createElement('button');b.textContent='Reintentar conexión';b.addEventListener('click',mountPrivateExtension);
+  card.append(h,p,b);el.replaceChildren(card);
+ }
+ api('api/private-extension/status').then(result=>{
+  if(!el.isConnected||page!=='private-extension')return;
+  if(result.status!=='ready'){show(result.status);return}
+  return loadPrivateExtension().then(()=>{if(page==='private-extension'&&el.isConnected)window.IgorPrivateExtension.mount(el,()=>nonce)});
+ }).catch(()=>show('unknown'));
 }
 const api=async(path,opt)=>{const r=await fetch(path,{cache:'no-store',...opt});const j=await r.json();if(!r.ok)throw Error(j.error||'Error de conexión');return j};
 const state=id=>states[id]?.state||'unavailable';
@@ -443,4 +464,4 @@ if(b.hasAttribute('data-apply-power')||b.dataset.session||b.hasAttribute('data-g
 if(b.dataset.entity&&!busy&&online){let id=b.dataset.entity;if(id===cfg.ev.pause&&!confirm('¿Confirmas cambiar el estado de pausa de la recarga?'))return;busy=true;render();try{await api('api/control',{method:'POST',headers:{'Content-Type':'application/json','X-Panel-Nonce':nonce},body:JSON.stringify({entity:id,action:b.dataset.action})});counts[id]=(counts[id]||0)+1;writeLocal('usage',counts)}catch(err){alert(err.message)}finally{busy=false;await refresh()}}else if(b.id==='refresh'){historyAt=0;forecastAt=0;await refresh()}});
 function clock(){let d=new Date();if(effectiveTheme(d)!==lastEffective){applyTheme();if(cfg)render()}document.documentElement.dataset.decor=activeDecoration(d);const ornament=$('#header-ornament');if(ornament)ornament.innerHTML=activeDecoration(d)==='none'?'':decorArt(activeDecoration(d));$('#date').textContent=d.toLocaleDateString('es-ES',{timeZone:'Europe/Madrid',weekday:'long',day:'numeric',month:'long'});$('#clock').textContent=d.toLocaleTimeString('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',minute:'2-digit'})}
 window.addEventListener('resize',()=>drawCharts());
-(async()=>{applyTheme();clock();setInterval(clock,30000);try{const c=await api('api/config');cfg=c.devices;nonce=c.nonce;if(c.private_extension?.label)pages.push(['private-extension','settings',c.private_extension.label+' 🔒']);privateHouse=c.private_house===true;houseCustom=c.house_custom===true;if(!Array.isArray(pins)){pins=(cfg.favorite_ids||cfg.lights.slice(0,3).map(d=>d.id)).filter(id=>cfg.lights.some(d=>d.id===id));writeLocal('pins',pins)}render();await refresh();setInterval(refresh,5000)}catch(e){$('#notice').textContent='No se pudo iniciar el panel: '+e.message}})();
+(async()=>{applyTheme();clock();setInterval(clock,30000);try{const c=await api('api/config');cfg=c.devices;nonce=c.nonce;if(c.private_extension?.label)pages.find(p=>p[0]==='private-extension')[2]=c.private_extension.label+' 🔒';privateHouse=c.private_house===true;houseCustom=c.house_custom===true;if(!Array.isArray(pins)){pins=(cfg.favorite_ids||cfg.lights.slice(0,3).map(d=>d.id)).filter(id=>cfg.lights.some(d=>d.id===id));writeLocal('pins',pins)}render();await refresh();setInterval(refresh,5000)}catch(e){$('#notice').textContent='No se pudo iniciar el panel: '+e.message}})();
